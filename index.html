@@ -360,6 +360,11 @@
        <button data-view="concurrent-serving-vmap-results">Performance Results</button>
        <button data-view="concurrent-serving-vmap-xprof">XProf Traces</button>
       </div>
+      <div class="vmap-subnav" aria-label="lax.map profiling pages">
+       <span class="vmap-nav-label">lax.map</span>
+       <button data-view="concurrent-serving-laxmap-results">Performance Results</button>
+       <button data-view="concurrent-serving-laxmap-xprof">XProf Traces</button>
+      </div>
      </div>
      <button data-view="singlechip-results-nov25"><span class="nav-num">03</span><span class="nav-name">Single-Chip Inference</span></button>
      <div class="result-subnav singlechip-subnav" aria-label="Single-chip inference subpages">
@@ -392,7 +397,7 @@
 <div class="main">
 <header class="topbar"><div class="topbar-left"><span class="dot"></span> HEIR → CROSS · TPU</div><div class="topbar-right">Compilation · preparation · inference</div></header>
 <div class="mobile-campaign-heading"><strong>Benchmark campaigns</strong><span>November 25 · FP64 | November 22 · Archived</span></div>
-<nav class="mobile-nav" aria-label="Benchmark campaign navigation"><button data-view="validation-nov25">Nov 25 · FP64 Validation</button><button data-view="precision-fixes-nov25">Nov 25 · Precision Fixes</button><button data-view="concurrent-serving">Nov 25 · Concurrent Serving</button><button data-view="concurrent-serving-optimization">Nov 25 · Concurrency Optimization</button><button data-view="concurrent-serving-mapping">Nov 25 · vmap and lax.map</button><button data-view="concurrent-serving-vmap-results">Nov 25 · vmap Results</button><button data-view="concurrent-serving-vmap-xprof">Nov 25 · vmap XProf</button><button data-view="singlechip-results-nov25">Nov 25 · Single-Chip Results</button><button data-view="singlechip-xprof-nov25">Nov 25 · Single-Chip XProf</button><span class="mobile-campaign-divider">Nov 22 · Archive</span><button class="active" data-view="motivation">01 Motivation</button><button data-view="overview">02 Pipeline</button><button data-view="architecture">03 Optimization</button><button data-view="results">04 Results</button><button data-view="results-online">04a Online</button><button data-view="results-offline">04b Offline</button><button data-view="validation">05 Validation</button><button data-view="xprof">06 XProf</button></nav>
+<nav class="mobile-nav" aria-label="Benchmark campaign navigation"><button data-view="validation-nov25">Nov 25 · FP64 Validation</button><button data-view="precision-fixes-nov25">Nov 25 · Precision Fixes</button><button data-view="concurrent-serving">Nov 25 · Concurrent Serving</button><button data-view="concurrent-serving-optimization">Nov 25 · Concurrency Optimization</button><button data-view="concurrent-serving-mapping">Nov 25 · vmap and lax.map</button><button data-view="concurrent-serving-vmap-results">Nov 25 · vmap Results</button><button data-view="concurrent-serving-vmap-xprof">Nov 25 · vmap XProf</button><button data-view="concurrent-serving-laxmap-results">Nov 25 · lax.map Results</button><button data-view="concurrent-serving-laxmap-xprof">Nov 25 · lax.map XProf</button><button data-view="singlechip-results-nov25">Nov 25 · Single-Chip Results</button><button data-view="singlechip-xprof-nov25">Nov 25 · Single-Chip XProf</button><span class="mobile-campaign-divider">Nov 22 · Archive</span><button class="active" data-view="motivation">01 Motivation</button><button data-view="overview">02 Pipeline</button><button data-view="architecture">03 Optimization</button><button data-view="results">04 Results</button><button data-view="results-online">04a Online</button><button data-view="results-offline">04b Offline</button><button data-view="validation">05 Validation</button><button data-view="xprof">06 XProf</button></nav>
 <main class="content" id="mainContent">
 <section class="screen" id="view-validation-nov25" aria-labelledby="validationNov25Title">
 <div class="fdv-wrap">
@@ -818,6 +823,79 @@ outputs = jax.lax.map(
    <div><h3>Trace-derived performance</h3><p>The Results page uses the median duration of complete recorded host-side server markers from these same server trace files. Kernel attribution and end-to-end timing extraction are not included in those server results.</p></div>
   </div>
   <div class="btn-row"><button class="btn secondary" data-view="concurrent-serving-vmap-results">← vmap performance results</button></div>
+ </div>
+</section>
+<section class="screen" id="view-concurrent-serving-laxmap-results" aria-labelledby="laxmapResultsTitle">
+ <div class="fdv-wrap serving-doc">
+  <div class="eyebrow">November 25, 2026 / Concurrent Serving / lax.map / Performance Results</div>
+  <h1 id="laxmapResultsTitle">HEIR lax.map vs. Native CROSS</h1>
+  <p class="lede">XProf-derived server execution measurements · 8 encrypted images per experiment · 1, 2, 4, and 8 TPU v6e chips.</p>
+  <div class="result-kpis">
+   <div class="result-kpi"><strong>45</strong><span>Raw server traces analyzed</span></div>
+   <div class="result-kpi"><strong>21 / 24</strong><span>Configurations with both implementations</span></div>
+   <div class="result-kpi"><strong id="laxmapPeakSpeedup">—</strong><span>Peak trace-derived speedup</span></div>
+  </div>
+  <article class="serve-card">
+   <h2>Measurement methodology</h2>
+   <p>These results are extracted directly from the original compressed XProf trace JSON files, not from the benchmark summary JSON. For each server trace, we identify complete host-side <code>server</code> events (<code>ph = X</code>) with a <code>step_num</code> argument on the CPU host process. The median recorded event duration is converted from microseconds to milliseconds.</p>
+   <p><b>Batch server latency</b> is the median profiled duration for all eight images. <b>Server time per image</b> is batch latency divided by eight; it measures amortized cost, not individual-request latency. <b>Throughput</b> is eight images divided by batch latency in seconds. The server marker is a host-measured interval, not a sum of TPU kernel durations.</p>
+   <p>Each HEIR trace contains 4–5 complete server markers; Native captures contain 3–5; the actual sample count is shown in the table. Missing Native traces are shown as unavailable. These are instrumented profiling measurements; they are not uninstrumented benchmark medians.</p>
+     <p><b>Execution strategy:</b> 1 chip uses eight back-to-back single-image calls (<code>--sequential-one-chip</code>), not a compiled <code>lax.map</code> loop; 2/4 chips use <code>lax.map</code> within each chip. At 8 chips each image is executed directly on its own chip, bypassing mapping. The same 21 Native CROSS server traces from the vmap comparison are reused.</p>
+  </article>
+  <div class="result-chart-card vmap-chart">
+   <div class="chart-top"><h3>Server performance by chip count</h3></div>
+   <div class="vmap-controls">
+    <label>TPU chips <select id="laxmapResultChips"><option value="1">1 chip · 8 images/chip</option><option value="2">2 chips · 4 images/chip</option><option value="4">4 chips · 2 images/chip</option><option value="8">8 chips · 1 image/chip</option></select></label>
+    <label>Metric <select id="laxmapResultMetric"><option value="image">Server ms / image</option><option value="batch">Batch server latency (ms)</option><option value="throughput">Throughput (images/s)</option></select></label>
+   </div>
+   <div class="chart-note" id="laxmapResultDescription"></div>
+   <div class="results-legend"><span><i></i>Native CROSS</span><span><i class="heir"></i>HEIR lax.map</span><span>Speedup = Native time ÷ HEIR time</span></div>
+   <div id="laxmapResultBars" class="bar-comparison" role="img" aria-label="Trace-derived server performance comparison"></div>
+  </div>
+  <article class="serve-card" style="margin-top:16px">
+   <h2>Complete trace-derived results</h2>
+   <p>All 24 HEIR configurations and 21 available Native configurations, in AlexNet-Tiny then LeNet order. Click a timing to inspect its original server trace. Parenthetical sample counts refer to complete recorded host events.</p>
+   <div class="vmap-table-wrap">
+    <table class="serve-table vmap-table"><thead><tr><th>Model</th><th>Ring</th><th>Chips</th><th>Images/chip</th><th>Native ms/image</th><th>HEIR ms/image</th><th>HEIR execution strategy</th><th>Native / HEIR</th></tr></thead><tbody id="laxmapResultTable"></tbody></table>
+   </div>
+   <p style="margin-top:12px">Unavailable Native traces: LeNet 32K with 1 or 8 chips; AlexNet-Tiny 32K with 1 chip. End-to-end timing extraction is separate from these server results; the original end-to-end traces are available on the XProf page.</p>
+  </article>
+  <div class="btn-row"><button class="btn secondary" data-view="concurrent-serving-laxmap-xprof">Explore original XProf traces →</button></div>
+ </div>
+</section>
+<section class="screen" id="view-concurrent-serving-laxmap-xprof" aria-labelledby="laxmapXprofTitle">
+ <div class="fdv-wrap serving-doc">
+  <div class="eyebrow">November 25, 2026 / Concurrent Serving / lax.map / XProf Traces</div>
+  <h1 id="laxmapXprofTitle">Concurrent serving XProf traces · lax.map</h1>
+  <p class="lede">Native CROSS and HEIR lax.map · six model/ring configurations · 1, 2, 4, or 8 TPU chips · 8 images per experiment.</p>
+  <div class="xprof-shell">
+   <p class="xprof-intro">Select a configuration and implementation. Both server and end-to-end selections link directly to their original compressed XProf trace files on Drive.</p>
+   <div class="xprof-controls">
+    <label class="xprof-field">Model<select id="laxmapTraceModel"><option value="alexnet-tiny">AlexNet-Tiny</option><option value="lenet">LeNet</option></select></label>
+    <label class="xprof-field">Ring degree<select id="laxmapTraceRing"><option value="8k">8K · N = 8192</option><option value="16k">16K · N = 16384</option><option value="32k">32K · N = 32768</option></select></label>
+    <label class="xprof-field">TPU chips<select id="laxmapTraceChips"><option value="1">1 · 8 images/chip</option><option value="2">2 · 4 images/chip</option><option value="4">4 · 2 images/chip</option><option value="8">8 · 1 image/chip</option></select></label>
+    <div class="xprof-field xprof-variants-wrap"><span>Implementation</span><div class="xprof-variants" role="group" aria-label="Select lax.map profiling implementation"><button type="button" data-laxmap-trace-variant="native" aria-pressed="false">Native CROSS</button><button type="button" data-laxmap-trace-variant="heir" aria-pressed="true">HEIR lax.map / sequential</button></div></div>
+    <label class="xprof-field">Profiling scope<select id="laxmapTraceScope"><option value="server">Server</option><option value="end-to-end">End-to-end</option></select></label>
+   </div>
+   <div class="xprof-selection" aria-live="polite">
+    <div class="xprof-selection-head"><div><h2 id="laxmapTraceTitle"></h2><p id="laxmapTraceSummary"></p></div></div>
+    <div class="vmap-step-values" id="laxmapTraceSteps"></div>
+    <div class="xprof-actions vmap-trace-actions">
+     <a class="xprof-action primary" id="laxmapTraceDownload" target="_blank" rel="noopener noreferrer">Get selected trace from Drive ↗</a>
+     <a class="xprof-action" id="laxmapTracePerfetto" href="https://ui.perfetto.dev/" target="_blank" rel="noopener noreferrer">Open Perfetto ↗</a>
+    </div>
+   </div>
+   <div class="xprof-steps">
+    <article class="xprof-step"><h3>1 · Download the original trace</h3><p>Use the selected trace link to open the exact <code>.trace.json.gz</code> file in Drive and download it. No folder navigation is required for either scope.</p></article>
+    <article class="xprof-step"><h3>2 · Inspect it in Perfetto</h3><p>Open Perfetto, select <strong>Open trace file</strong>, and choose the downloaded file. Inspect the real host and TPU timeline, including the complete <code>server</code> step markers.</p></article>
+   </div>
+   <p class="xprof-note">Both scope selections open the exact original trace file. To load the timeline in Perfetto, download the trace and open it there. Automatic cross-origin loading requires a browser-accessible trace URL with compatible CORS headers; the original Drive sharing permissions are unchanged.</p>
+  </div>
+  <div class="xprof-guide">
+   <div><h3>One chip vs. multiple chips</h3><p>The one-chip captures come from <code>c1-laxmap</code> and <code>c1-native</code>. The HEIR one-chip baseline is eight sequential single-image calls, not a compiled loop. The 2-, 4-, and 8-chip captures come from <code>laxmap</code> and <code>native</code>. At eight chips the raw function is executed directly. Native traces are the same as in the vmap comparison.</p></div>
+   <div><h3>Trace-derived performance</h3><p>The Results page uses the median duration of complete recorded host-side server markers from these same server trace files. Kernel attribution and end-to-end timing extraction are not included in those server results.</p></div>
+  </div>
+  <div class="btn-row"><button class="btn secondary" data-view="concurrent-serving-laxmap-results">← lax.map performance results</button></div>
  </div>
 </section>
 
@@ -1510,6 +1588,52 @@ document.getElementById('vmapResultMetric').addEventListener('change',vmapRender
 ['vmapTraceModel','vmapTraceRing','vmapTraceChips','vmapTraceScope'].forEach(id=>document.getElementById(id).addEventListener('change',vmapSelectTrace));
 document.querySelectorAll('[data-vmap-trace-variant]').forEach(b=>b.addEventListener('click',()=>{vmapTraceVariant=b.dataset.vmapTraceVariant;vmapSelectTrace()}));
 vmapRenderResults();vmapRenderTable();vmapSelectTrace();
+/* Independently extracted HEIR sequential-strategy server marker durations in microseconds. Native variants reference the same previously extracted original trace data. */
+const LAXMAP_PROFILE_DATA=[["alexnet-tiny","8k",1,["1U4Iib-MCQaIR7qUj38e--4hEA4a4MHnj",null,[158959.749,158731.529,158728.169,158725.789,158728.149],"1QGrO3gQcPrcEnaL9zsEShFZ8eb299jiY"]],["alexnet-tiny","8k",2,["1h2IPARwhsC3ZVfgPY0EHdHjbZNgwdCLf",null,[81077.139,80961.838,80947.998,80899.669,80869.258],"10b1rGwETn-35oANfooqt9JI2DPo2AcYd"]],["alexnet-tiny","8k",4,["1r42OlxO-uyAQrIQFcYnnZAl8ruJv3dLD",null,[41618.93,41199.789,41150.489,41213.579,41240.919],"1s8xehk2w4VLRnlU3SEgdxqGorlJM4Xsm"]],["alexnet-tiny","8k",8,["1T5aLz6EjSIXsZUJm395wUJu5getNzcmI",null,[21467.81,20725.57,20750.269,20786.27,20816.479],"1bkWc0b40yLBapLkr_khh9csjiflcep_C"]],["alexnet-tiny","16k",1,["1Jm38iBn-txee6uqRT8gr0CdbyygVwpDm",null,[294183.598,293974.538,293961.958,293956.957,293975.498],"1gBHdGpu0ww_9gK3PgHN6KjfoXeNcfl7G"]],["alexnet-tiny","16k",2,["13tMOrjFpoEtWcJDPRJmkb_uorHPQ8P3G",null,[160074.795,159908.916,159850.596,159802.176,159826.226],"1WyWBag4J64RQAM5b5u_lD4a7nZamkBJ0"]],["alexnet-tiny","16k",4,["1X8E2ASUCQKcr09wHubOBIJxF7mPTNqbd",null,[80395.473,80213.523,80231.373,81099.452,80309.823],"19v4sgY-e7-ok6dqxVP0GPS1yeRkVQEyw"]],["alexnet-tiny","16k",8,["1M4E0LHb6SRUEQQ0622UjdjNEmajXGwq0",null,[39383.526,38537.067,38672.606,38571.227,38567.536],"1rzh2uBj5KKiCZ6RXOjE6L4NLcJvjlI5A"]],["alexnet-tiny","32k",1,["10DBIuWoYBuJ9G1RTtZvSG2lXMvITmlri",null,[654495.395,654215.775,654180.545,654159.035,654194.446],"1UBIbVIJiZ5NoN5zyQR08HHfLc_9p_9zt"]],["alexnet-tiny","32k",2,["1kT5RYqI2G_3jsWEmcoJykDCCZrNhJxKW",null,[344278.033,344225.673,344169.324,344057.393,344072.963],"1X8A56bhg-5q1ztr7idTCjOQMvxcjzhzk"]],["alexnet-tiny","32k",4,["18Gf5T-sIVjrYeABGbHOBhxYee0qw6ejQ",null,[173822.076,173744.067,173811.756,173764.137,173743.846],"1AbMMY-662kQKUE9xk7TYEL5wljrO0e-S"]],["alexnet-tiny","32k",8,["1PKmz_n-JjLVCz6jl1hAUqCdZCEslNbwQ",null,[84530.268,84394.459,84272.918,84243.268,84251.048],"12xydPlPa4r-mCyw4KUkypK0-A2h8aLCA"]],["lenet","8k",1,["1PMD4vr4UmvKfUZoFd4qAfaV107AlFSxD",null,[324044.378,323988.178,323837.067,323865.198,323824.768],"1OnotqI51w0s7UpycYkGdIhJwD7Elp67A"]],["lenet","8k",2,["1j_JfKgxwDClT6036pPgbA51Uak56hoKE",null,[164425.79,164959.339,164313.569,164083.249,164129.429],"1MWf7tlXdFkjwW_7XJvX5f1UDd9p5qBu-"]],["lenet","8k",4,["1wpZKd0UeszszfaS2nV8Al_o8oySvTw7N",null,[85189.268,85250.758,85043.169,85140.838,85029.238],"11ImkrktrPxgxTuZsZ7yA6Qw3KWhQkCI2"]],["lenet","8k",8,["1dGXeDjLte3mHihN0iXCTZxDGbMEbKFE0",null,[45152.09,43926.799,44038.549,44006.039,43924.669],"1Y8o6siDf5lXNvPsjukpKT87Pzz_zNBAu"]],["lenet","16k",1,["1mdxVqNwWvS1uv7VogBZ50AsnT6oelVbr",null,[707666.055,707504.634,707534.705,707541.385],"1AbPbEGL5i37r455Lll-oa-LDxV2hU1jP"]],["lenet","16k",2,["10MuVVvZk2NWPKg_ic15W-jx2pfGhRLg6",null,[378883.052,378863.183,378693.822,378705.132],"1Wrs8PThlandsL0mqkL61A3qz6ck4ReTm"]],["lenet","16k",4,["1S14km4tstL1RtXABiTGX5ggi5MpVanCu",null,[189010.876,189258.046,190602.666,189152.316],"1t4qNC3mFxxW4-SqZjohD2IeU6dCFO8WY"]],["lenet","16k",8,["1_kva4azKChY0IyLrKG_5uygM9QR4NoKz",null,[92616.75,92427.13,92424.91,92363.341],"1S4AICO2f6zqJqK-fz0YY0YRu7BrLl-GK"]],["lenet","32k",1,["19L3pg3VnbCkr67aPpvuYjIFDu4McFJZQ",null,[1695754.267,1695777.907,1695602.637,1695463.938],"1MttGWGKOmHbJ5dalpYa5l_FsG6_ryQRB"]],["lenet","32k",2,["1wunaSA4PyEyAgnrhYJ9fBa3RB8DAzTr2",null,[868104.522,868232.763,868001.992,868016.742],"14D7mVF6apgcAmlMH4Fw2WO3jtttPktl-"]],["lenet","32k",4,["1UNNCU9c7DMPanBC1ajLmZRlQGJ1PIMsj",null,[440135.621,440250.671,440024.451,440058.601],"1sV58n2cAxYUA2tPxec2Sb63eRkoSfKfo"]],["lenet","32k",8,["1m_P0vwCSp_OavgiqDEl6N7rMl4vJEutD",null,[215852.586,215825.216,215868.095,215680.696],"1BH42T6XCQdVC1bja00K7wDFixrX-zLkE"]]].map(r=>[...r,VMAP_PROFILE_DATA.find(v=>v[0]===r[0]&&v[1]===r[1]&&v[2]===r[2])[4]]);
+const laxmapLabel=c=>c===1?'HEIR sequential':c===8?'HEIR direct':'HEIR lax.map';
+const laxmapStrategy=c=>c===1?'Sequential calls':c===8?'Direct raw function':'lax.map';
+function laxmapRenderResults(){
+ const chips=Number(document.getElementById('laxmapResultChips').value),metric=document.getElementById('laxmapResultMetric').value;
+ const rows=LAXMAP_PROFILE_DATA.filter(r=>r[2]===chips);
+ const max=Math.max(...rows.flatMap(r=>[vmapMetric(r[3],metric),vmapMetric(r[4],metric)]).filter(v=>v!==null));
+ const description=metric==='image'?'Median profiled batch server duration ÷ 8 · ms/image · lower is better':metric==='batch'?'Median profiled server duration for all 8 images · ms/batch · lower is better':'8 images ÷ median profiled server duration in seconds · images/s · higher is better';
+ document.getElementById('laxmapResultDescription').textContent=description;
+ document.getElementById('laxmapResultBars').setAttribute('aria-label',description+'; '+chips+' TPU chips; six model/ring configurations');
+ document.getElementById('laxmapResultBars').innerHTML=rows.map(r=>{
+  const h=vmapMetric(r[3],metric),n=vmapMetric(r[4],metric),ratio=r[4]?vmapBatch(r[4])/vmapBatch(r[3]):null;
+  const bar=(v,label,cls)=>'<div class="vmap-bar-row"><span>'+label+'</span><div class="vmap-track">'+(v===null?'':'<div class="vmap-fill '+cls+'" style="width:'+(100*v/max)+'%"></div>')+'</div><span class="vmap-bar-value">'+vmapFmt(v)+'</span></div>';
+  return '<div class="bar-group"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:#24455f"><span>'+vmapModelLabel(r[0])+' · '+r[1].toUpperCase()+'</span><span>'+(ratio===null?'Native unavailable':ratio.toFixed(2)+'× ratio')+'</span></div><div class="bar-pair">'+bar(n,'Native CROSS','')+bar(h,laxmapLabel(chips),'heir')+'</div></div>';
+ }).join('');
+}
+function laxmapRenderTable(){
+ const cell=v=>v?'<a href="'+vmapDriveFile(v[0])+'" target="_blank" rel="noopener noreferrer" title="Open original server trace">'+vmapFmt(vmapMetric(v,'image'))+'</a><small>n = '+v[2].length+'</small>':'—';
+ document.getElementById('laxmapResultTable').innerHTML=LAXMAP_PROFILE_DATA.map(r=>{
+  const ratio=r[4]?vmapBatch(r[4])/vmapBatch(r[3]):null;
+  return '<tr><th scope="row">'+vmapModelLabel(r[0])+'</th><td>'+r[1].toUpperCase()+'</td><td>'+r[2]+'</td><td>'+8/r[2]+'</td><td>'+cell(r[4])+'</td><td>'+cell(r[3])+'</td><td>'+laxmapStrategy(r[2])+'</td><td class="'+(ratio===null?'':ratio>=1?'vmap-better':'vmap-slower')+'">'+(ratio===null?'—':ratio.toFixed(2)+'×')+'</td></tr>';
+ }).join('');
+ const peak=Math.max(...LAXMAP_PROFILE_DATA.filter(r=>r[4]).map(r=>vmapBatch(r[4])/vmapBatch(r[3])));
+ document.getElementById('laxmapPeakSpeedup').textContent=peak.toFixed(2)+'×';
+}
+let laxmapTraceVariant='heir';
+function laxmapSelectTrace(){
+ const model=document.getElementById('laxmapTraceModel').value,ring=document.getElementById('laxmapTraceRing').value,chips=Number(document.getElementById('laxmapTraceChips').value),scope=document.getElementById('laxmapTraceScope').value;
+ const r=LAXMAP_PROFILE_DATA.find(r=>r[0]===model&&r[1]===ring&&r[2]===chips),v=r?.[laxmapTraceVariant==='heir'?3:4];
+ const title=(laxmapTraceVariant==='heir'?laxmapLabel(chips):'Native CROSS')+' · '+vmapModelLabel(model)+' · '+ring.toUpperCase()+' · '+chips+' chip'+(chips===1?'':'s');
+ document.getElementById('laxmapTraceTitle').textContent=title;
+ document.getElementById('laxmapTraceSummary').textContent=scope==='server'?'Server profiling · 8 images · '+8/chips+' images/chip':'End-to-end profiling · 8 images · '+8/chips+' images/chip';
+ const download=document.getElementById('laxmapTraceDownload'),steps=document.getElementById('laxmapTraceSteps'),perfetto=document.getElementById('laxmapTracePerfetto');
+ download.hidden=!v;perfetto.hidden=!v;
+ if(!v){download.removeAttribute('href');steps.textContent='No original trace was available for this Native configuration.'}
+ else if(scope==='server'){download.href=vmapDriveFile(v[0]);download.textContent='Get server trace from Drive ↗';steps.textContent='Complete host server steps: '+v[2].length+' · durations (ms): '+v[2].map(x=>(x/1000).toFixed(3)).join(', ')+' · median batch: '+vmapFmt(vmapBatch(v))+' ms · amortized: '+vmapFmt(vmapMetric(v,'image'))+' ms/image.'}
+ else{download.href=vmapDriveFile(v[3]);download.textContent='Get end-to-end trace from Drive ↗';steps.textContent='Original end-to-end trace file. Timing values have not been independently extracted for this phase.'}
+ document.querySelectorAll('[data-laxmap-trace-variant]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.laxmapTraceVariant===laxmapTraceVariant)));
+}
+document.getElementById('laxmapResultChips').addEventListener('change',laxmapRenderResults);
+document.getElementById('laxmapResultMetric').addEventListener('change',laxmapRenderResults);
+['laxmapTraceModel','laxmapTraceRing','laxmapTraceChips','laxmapTraceScope'].forEach(id=>document.getElementById(id).addEventListener('change',laxmapSelectTrace));
+document.querySelectorAll('[data-laxmap-trace-variant]').forEach(b=>b.addEventListener('click',()=>{laxmapTraceVariant=b.dataset.laxmapTraceVariant;laxmapSelectTrace()}));
+laxmapRenderResults();laxmapRenderTable();laxmapSelectTrace();
+
 
 
 /* Original single-image profiling JSONs: phase seconds under profiler, direct trace IDs. */
@@ -1577,9 +1701,9 @@ document.querySelectorAll('[data-singlechip-variant]').forEach(b=>b.addEventList
 ['singlechipModel','singlechipRing'].forEach(id=>document.getElementById(id).addEventListener('change',singlechipSelectTrace));
 singlechipRenderChart();singlechipRenderTables();singlechipSelectTrace();
 
-const viewNames=['validation-nov25','precision-fixes-nov25','concurrent-serving','concurrent-serving-optimization','concurrent-serving-mapping','concurrent-serving-vmap-results','concurrent-serving-vmap-xprof','singlechip-results-nov25','singlechip-xprof-nov25','motivation','overview','architecture','results','results-online','results-offline','validation','xprof'];
+const viewNames=['validation-nov25','precision-fixes-nov25','concurrent-serving','concurrent-serving-optimization','concurrent-serving-mapping','concurrent-serving-vmap-results','concurrent-serving-vmap-xprof','concurrent-serving-laxmap-results','concurrent-serving-laxmap-xprof','singlechip-results-nov25','singlechip-xprof-nov25','motivation','overview','architecture','results','results-online','results-offline','validation','xprof'];
 let lastFocus=null; let currentView='motivation';
-function navigate(view,recordHash=true){if(!viewNames.includes(view))return;currentView=view;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view); if(b.matches('.nav button')) b.setAttribute('aria-current',b.dataset.view===view?'page':'false');});document.querySelectorAll('.nav button[data-view="results"]').forEach(b=>b.classList.toggle('parent-active',view==='results-online'||view==='results-offline'));document.querySelectorAll('.nav button[data-view="validation-nov25"]').forEach(b=>b.classList.toggle('parent-active',view==='precision-fixes-nov25'));document.querySelectorAll('.nav button[data-view="concurrent-serving"]').forEach(b=>b.classList.toggle('parent-active',['concurrent-serving-optimization','concurrent-serving-mapping','concurrent-serving-vmap-results','concurrent-serving-vmap-xprof'].includes(view)&&!b.closest('.serving-subnav')));document.querySelectorAll('.nav button[data-view="singlechip-results-nov25"]').forEach(b=>b.classList.toggle('parent-active',view==='singlechip-xprof-nov25'&&!b.closest('.singlechip-subnav')));document.querySelector('.campaign-sidebar .nav button[data-view="'+view+'"]')?.closest('.campaign-group')?.setAttribute('open','');if(recordHash)history.replaceState(null,'','#'+view);hideTip();window.scrollTo({top:0,behavior:'instant'});}
+function navigate(view,recordHash=true){if(!viewNames.includes(view))return;currentView=view;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view); if(b.matches('.nav button')) b.setAttribute('aria-current',b.dataset.view===view?'page':'false');});document.querySelectorAll('.nav button[data-view="results"]').forEach(b=>b.classList.toggle('parent-active',view==='results-online'||view==='results-offline'));document.querySelectorAll('.nav button[data-view="validation-nov25"]').forEach(b=>b.classList.toggle('parent-active',view==='precision-fixes-nov25'));document.querySelectorAll('.nav button[data-view="concurrent-serving"]').forEach(b=>b.classList.toggle('parent-active',['concurrent-serving-optimization','concurrent-serving-mapping','concurrent-serving-vmap-results','concurrent-serving-vmap-xprof','concurrent-serving-laxmap-results','concurrent-serving-laxmap-xprof'].includes(view)&&!b.closest('.serving-subnav')));document.querySelectorAll('.nav button[data-view="singlechip-results-nov25"]').forEach(b=>b.classList.toggle('parent-active',view==='singlechip-xprof-nov25'&&!b.closest('.singlechip-subnav')));document.querySelector('.campaign-sidebar .nav button[data-view="'+view+'"]')?.closest('.campaign-group')?.setAttribute('open','');if(recordHash)history.replaceState(null,'','#'+view);hideTip();window.scrollTo({top:0,behavior:'instant'});}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
 function detailsFor(target){if(target.dataset.detail)return DATA[target.dataset.detail];if(target.dataset.pipeline){const n=Number(target.dataset.pipeline); if(n===11)return null;const p=PIPELINE[n-1];return {tag:'Pipeline · Step '+n,title:p[0],summary:p[1]+'.',points:n===12?DATA.emitter.points:n===13?DATA['offline-array'].points:n===14?DATA.execute.points:['This stage is represented in the user-provided HEIR → CROSS → TPU pipeline diagram.'],cta:n===12?{label:'Explore the emitter',view:'architecture'}:n===13||n===14?{label:'See offline and online paths',view:'architecture'}:null};}return null;}
 const tip=document.getElementById('tooltip');let tipTimeout;
