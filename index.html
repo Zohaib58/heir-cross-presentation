@@ -334,6 +334,11 @@
 
 /* Fixed-axis scaling plots for direct comparison across mapping strategies. */
 .speedup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}.speedup-panel{min-width:0;border:1px solid #dce5ed;border-radius:9px;padding:12px;background:#fff}.speedup-panel h4{font-size:14px;color:#24455f;margin:0 0 4px;text-align:center}.speedup-svg{display:block;width:100%;height:auto}.speedup-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:#40596f;font-size:12px;margin:8px 0}.speedup-legend span{display:flex;align-items:center;gap:7px}.speedup-legend i{width:23px;display:inline-block;border-top:3px solid #277c91}.speedup-legend .r16{border-top:3px dashed #a56329}.speedup-legend .r32{border-top:3px dotted #7252aa}@media(max-width:850px){.speedup-grid{grid-template-columns:1fr}}
+
+/* Scaling relative to each implementation's own one-chip baseline. */
+.scale-controls{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 8px}.scale-controls label{display:flex;align-items:center;gap:8px;font-size:13px;color:#40596f;font-weight:600}.scale-controls select{font:inherit;padding:8px 10px;border:1px solid #cbd9e5;background:#fff;border-radius:7px;color:#24455f}
+.scale-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,24%);gap:18px;align-items:center;margin:8px 0 10px}.scale-plot{min-width:0}.scale-plot svg{display:block;width:100%;height:auto}.scale-side{display:grid;gap:14px}.scale-stat{padding:13px 15px;border:1px solid #dce5ed;background:#f5f8fb;border-radius:8px}.scale-stat strong{font-size:clamp(21px,2.4vw,30px);display:block;line-height:1.15;margin-bottom:5px;font-variant-numeric:tabular-nums}.scale-stat span{font-size:12px;color:#52677b;display:block;line-height:1.5}.scale-stat.heir strong{color:#2864c9}.scale-stat.native strong{color:#078078}.scale-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:20px;font-size:12px;color:#40596f}.scale-legend span{display:flex;align-items:center;gap:6px}.scale-legend i{display:inline-block;width:24px;border-top:3px solid #2864c9}.scale-legend .native{border-color:#078078}.scale-legend .ideal{border-top:3px dashed #94a3b8}.scale-note{font-size:12px;color:#52677b;line-height:1.6;margin-top:14px}.scale-readout{font-size:12px;color:#52677b;margin:8px 0 0}.scale-plot svg circle:focus{outline:2px solid #24455f;outline-offset:2px}@media(max-width:700px){.scale-layout{grid-template-columns:1fr}.scale-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -783,6 +788,24 @@ outputs = jax.lax.map(
    <div id="vmapResultBars" class="bar-comparison" role="img" aria-label="Trace-derived server performance comparison"></div>
   </div>
   <div class="result-chart-card" style="margin-top:16px">
+   <div class="chart-top"><h3>Scaling speedup vs. TPU chip count</h3></div>
+   <div class="chart-note">Fixed workload: 8 encrypted images · each implementation normalized to its own one-chip server latency.</div>
+   <div class="scale-controls">
+    <label>Model <select id="vmapScalingModel"><option value="alexnet-tiny">AlexNet-Tiny</option><option value="lenet">LeNet</option></select></label>
+    <label>Ring degree <select id="vmapScalingRing"><option value="8k">8K · N = 8192</option><option value="16k">16K · N = 16384</option><option value="32k">32K · N = 32768</option></select></label>
+   </div>
+   <div class="scale-layout">
+    <div class="scale-plot" id="vmapScalingPlot"></div>
+    <div class="scale-side" aria-live="polite">
+     <div class="scale-stat heir"><strong id="vmapScalingHeir">—</strong><span id="vmapScalingHeirLabel">HEIR vmap · 8 chips</span></div>
+     <div class="scale-stat native"><strong id="vmapScalingNative">—</strong><span id="vmapScalingNativeLabel">Native CROSS · 8 chips</span></div>
+    </div>
+   </div>
+   <div class="scale-legend"><span><i></i>HEIR vmap</span><span><i class="native"></i>Native CROSS</span><span><i class="ideal"></i>Ideal scaling</span></div>
+   <p class="scale-readout" id="vmapScalingReadout"></p>
+   <p class="scale-note"><strong>Scaling speedup = T(1 chip) / T(c chips).</strong> This is not the HEIR-over-Native latency ratio shown below. Ideal scaling is c×. The eight-chip path executes the raw function directly on each chip. For 32K workloads the Native one-chip baseline is missing, so its normalized curve is not drawn. Hover over or focus a point for its exact speedup.</p>
+  </div>
+  <div class="result-chart-card" style="margin-top:16px">
    <div class="chart-top"><h3>Speedup over Native CROSS vs. TPU chip count</h3></div>
    <div class="chart-note">Native median server duration ÷ HEIR median server duration · fixed workload: 8 encrypted images · higher is better.</div>
    <div class="speedup-legend"><span><i></i>8K</span><span><i class="r16"></i>16K</span><span><i class="r32"></i>32K</span></div>
@@ -861,6 +884,24 @@ outputs = jax.lax.map(
    <div class="chart-note" id="laxmapResultDescription"></div>
    <div class="results-legend"><span><i></i>Native CROSS</span><span><i class="heir"></i>HEIR lax.map</span><span>Speedup = Native time ÷ HEIR time</span></div>
    <div id="laxmapResultBars" class="bar-comparison" role="img" aria-label="Trace-derived server performance comparison"></div>
+  </div>
+  <div class="result-chart-card" style="margin-top:16px">
+   <div class="chart-top"><h3>Scaling speedup vs. TPU chip count</h3></div>
+   <div class="chart-note">Fixed workload: 8 encrypted images · each implementation normalized to its own one-chip server latency.</div>
+   <div class="scale-controls">
+    <label>Model <select id="laxmapScalingModel"><option value="alexnet-tiny">AlexNet-Tiny</option><option value="lenet">LeNet</option></select></label>
+    <label>Ring degree <select id="laxmapScalingRing"><option value="8k">8K · N = 8192</option><option value="16k">16K · N = 16384</option><option value="32k">32K · N = 32768</option></select></label>
+   </div>
+   <div class="scale-layout">
+    <div class="scale-plot" id="laxmapScalingPlot"></div>
+    <div class="scale-side" aria-live="polite">
+     <div class="scale-stat heir"><strong id="laxmapScalingHeir">—</strong><span id="laxmapScalingHeirLabel">HEIR lax.map · 8 chips</span></div>
+     <div class="scale-stat native"><strong id="laxmapScalingNative">—</strong><span id="laxmapScalingNativeLabel">Native CROSS · 8 chips</span></div>
+    </div>
+   </div>
+   <div class="scale-legend"><span><i></i>HEIR lax.map</span><span><i class="native"></i>Native CROSS</span><span><i class="ideal"></i>Ideal scaling</span></div>
+   <p class="scale-readout" id="laxmapScalingReadout"></p>
+   <p class="scale-note"><strong>Scaling speedup = T(1 chip) / T(c chips).</strong> This is not the HEIR-over-Native latency ratio shown below. Ideal scaling is c×. The HEIR one-chip baseline is eight sequential single-image calls; two/four chips use lax.map, and eight chips use the direct raw function. For 32K workloads the Native one-chip baseline is missing, so its normalized curve is not drawn. Hover over or focus a point for its exact speedup.</p>
   </div>
   <div class="result-chart-card" style="margin-top:16px">
    <div class="chart-top"><h3>Speedup over Native CROSS vs. TPU chip count</h3></div>
@@ -1650,6 +1691,37 @@ document.getElementById('laxmapResultMetric').addEventListener('change',laxmapRe
 ['laxmapTraceModel','laxmapTraceRing','laxmapTraceChips','laxmapTraceScope'].forEach(id=>document.getElementById(id).addEventListener('change',laxmapSelectTrace));
 document.querySelectorAll('[data-laxmap-trace-variant]').forEach(b=>b.addEventListener('click',()=>{laxmapTraceVariant=b.dataset.laxmapTraceVariant;laxmapSelectTrace()}));
 laxmapRenderResults();laxmapRenderTable();laxmapSelectTrace();
+
+/* Scaling plots use exactly the existing server event medians, normalized separately. */
+function renderScalingSpeedup(kind, data){
+ const el=suffix=>document.getElementById(kind+'Scaling'+suffix);
+ const model=el('Model').value,ring=el('Ring').value,chips=[1,2,4,8];
+ const rows=chips.map(c=>data.find(r=>r[0]===model&&r[1]===ring&&r[2]===c));
+ const normalized=i=>{const base=rows[0]?.[i];return rows.map(r=>base&&r?.[i]?vmapBatch(base)/vmapBatch(r[i]):null)};
+ const heir=normalized(3),native=normalized(4),label=kind==='vmap'?'HEIR vmap':'HEIR lax.map';
+ const colors=['#2864c9','#078078','#94a3b8'],xx=i=>100+i*153,yy=v=>276-v*24.5,fmt=v=>v===null?'N/A':v.toFixed(2)+'×';
+ let svg='<svg viewBox="0 0 650 332" role="img" aria-label="'+vmapModelLabel(model)+' '+ring.toUpperCase()+' scaling speedup for '+label+' and Native CROSS"><g font-family="system-ui, sans-serif">';
+ for(let i=0;i<=10;i+=2){svg+='<line x1="58" y1="'+yy(i)+'" x2="605" y2="'+yy(i)+'" stroke="#dce5ed"/><text x="49" y="'+(yy(i)+4)+'" text-anchor="end" font-size="12" fill="#40596f">'+i+'×</text>'}
+ svg+='<path d="M58 31 V276 H605" fill="none" stroke="#91a3b4"/>';
+ chips.forEach((c,i)=>{svg+='<text x="'+xx(i)+'" y="297" text-anchor="middle" font-size="13" fill="#40596f">'+c+'</text>'});
+ svg+='<text x="330" y="321" text-anchor="middle" font-size="14" font-weight="600" fill="#24455f">TPU chips</text><text transform="translate(15 153) rotate(-90)" text-anchor="middle" font-size="14" font-weight="600" fill="#24455f">Scaling speedup (×)</text>';
+ // Draw ideal first, then measured curves. Preserve gaps for missing baselines or samples.
+ [{v:chips,color:colors[2],label:'Ideal',dash:'6 5'},{v:native,color:colors[1],label:'Native CROSS',dash:''},{v:heir,color:colors[0],label,dash:''}].forEach(series=>{
+  let points=[];
+  const flush=()=>{if(points.length>1)svg+='<polyline points="'+points.join(' ')+'" fill="none" stroke="'+series.color+'" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" '+(series.dash?'stroke-dasharray="'+series.dash+'"':'')+'/>';points=[]};
+  series.v.forEach((v,i)=>{if(v===null)flush();else points.push(xx(i)+','+yy(v))});flush();
+  series.v.forEach((v,i)=>{if(v!==null){let name=series.label+' · '+chips[i]+' chip(s): '+v.toFixed(3)+'×';svg+='<circle cx="'+xx(i)+'" cy="'+yy(v)+'" r="4.6" fill="'+series.color+'" stroke="white" stroke-width="1" tabindex="0" aria-label="'+name+'"><title>'+name+'</title></circle>'}});
+ });
+ el('Plot').innerHTML=svg+'</g></svg>';
+ el('Heir').textContent=fmt(heir[3]);el('Native').textContent=fmt(native[3]);
+ el('HeirLabel').textContent=label+' · 8 chips';el('NativeLabel').textContent=native[3]===null?'Native CROSS · one-chip baseline missing':'Native CROSS · 8 chips';
+ el('Readout').textContent='At 8 chips: ideal = 8.00×. '+(native[3]===null?'Native scaling unavailable for this workload.':'Measured scaling efficiency: HEIR '+(100*heir[3]/8).toFixed(1)+'%, Native '+(100*native[3]/8).toFixed(1)+'% (speedup ÷ 8).');
+}
+[['vmap',VMAP_PROFILE_DATA],['laxmap',LAXMAP_PROFILE_DATA]].forEach(([kind,data])=>{
+ ['Model','Ring'].forEach(suffix=>document.getElementById(kind+'Scaling'+suffix).addEventListener('change',()=>renderScalingSpeedup(kind,data)));
+ renderScalingSpeedup(kind,data);
+});
+
 
 
 
