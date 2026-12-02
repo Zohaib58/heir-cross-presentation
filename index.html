@@ -339,6 +339,11 @@
 .scale-controls{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 8px}.scale-controls label{display:flex;align-items:center;gap:8px;font-size:13px;color:#40596f;font-weight:600}.scale-controls select{font:inherit;padding:8px 10px;border:1px solid #cbd9e5;background:#fff;border-radius:7px;color:#24455f}
 .scale-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,24%);gap:18px;align-items:center;margin:8px 0 10px}.scale-plot{min-width:0}.scale-plot svg{display:block;width:100%;height:auto}.scale-side{display:grid;gap:14px}.scale-stat{padding:13px 15px;border:1px solid #dce5ed;background:#f5f8fb;border-radius:8px}.scale-stat strong{font-size:clamp(21px,2.4vw,30px);display:block;line-height:1.15;margin-bottom:5px;font-variant-numeric:tabular-nums}.scale-stat span{font-size:12px;color:#52677b;display:block;line-height:1.5}.scale-stat.heir strong{color:#2864c9}.scale-stat.native strong{color:#078078}.scale-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:20px;font-size:12px;color:#40596f}.scale-legend span{display:flex;align-items:center;gap:6px}.scale-legend i{display:inline-block;width:24px;border-top:3px solid #2864c9}.scale-legend .native{border-color:#078078}.scale-legend .ideal{border-top:3px dashed #94a3b8}.scale-note{font-size:12px;color:#52677b;line-height:1.6;margin-top:14px}.scale-readout{font-size:12px;color:#52677b;margin:8px 0 0}.scale-plot svg circle:focus{outline:2px solid #24455f;outline-offset:2px}@media(max-width:700px){.scale-layout{grid-template-columns:1fr}.scale-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Concurrent serving: Wide MAC analysis */
+.mac-doc h3{font-size:15px;color:#24455f;margin:18px 0 8px}.mac-doc ol,.mac-doc ul{padding-left:22px;color:#40596f;font-size:13px;line-height:1.7;margin:8px 0 12px}.mac-doc li{margin:4px 0}.mac-doc .mac-subtle{font-size:12px;color:#64788b;line-height:1.6}.mac-doc .mac-equation{padding:13px 10px;text-align:center;background:#f5f8fb;border:1px solid #dce5ed;border-radius:8px;font-size:clamp(14px,2vw,20px);color:#24455f;overflow:auto}.mac-doc .mac-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:15px 0 6px}.mac-doc .mac-flow>div{padding:10px 8px;border:1px solid #dce5ed;border-radius:8px;background:#f5f8fb;text-align:center;font-size:12px;color:#40596f;position:relative}.mac-doc .mac-flow>div strong{display:block;color:#24455f;font-size:13px}.mac-doc .mac-flow>div:not(:last-child):after{content:'→';position:absolute;right:-11px;top:38%;z-index:1;color:#7890a4;font-weight:700}.mac-doc .mac-flow .mac-accent{background:#fcf6e9;border-color:#ead6b6}.mac-doc .mac-kernel-diagram{max-width:760px;width:100%;height:auto;display:block;margin:12px auto}.mac-doc .mac-table-wrap{overflow-x:auto}.mac-doc .mac-table{min-width:610px;font-variant-numeric:tabular-nums}.mac-doc .mac-table td:not(:first-child),.mac-doc .mac-table th:not(:first-child){text-align:right}.mac-doc .mac-table .mac-highlight td,.mac-doc .mac-table .mac-highlight th{background:#fcf6e9;color:#80591f;font-weight:750}.mac-doc .mac-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.mac-doc .mac-kpis>div{background:#f5f8fb;border:1px solid #dce5ed;border-radius:8px;padding:13px}.mac-doc .mac-kpis strong{font-size:clamp(19px,3vw,29px);color:#80591f;display:block;line-height:1.15;font-variant-numeric:tabular-nums}.mac-doc .mac-kpis span{font-size:11px;color:#52677b;display:block;margin-top:6px}.mac-doc .mac-chart{display:block;width:100%;max-width:760px;margin:12px auto;height:auto}.mac-doc .mac-legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:12px;color:#40596f;margin:8px 0}.mac-doc .mac-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:middle}.mac-doc .mac-cross-row{display:grid;grid-template-columns:155px minmax(0,1fr) 60px;align-items:center;gap:10px;font-size:12px;margin:9px 0;color:#40596f}.mac-doc .mac-cross-track{height:18px;background:#edf3f8;border-radius:4px;overflow:hidden}.mac-doc .mac-cross-fill{height:100%;background:#b57b37;border-radius:4px}.mac-doc .mac-cross-row strong{text-align:right;color:#80591f}.mac-doc .mac-details summary{cursor:pointer;font-weight:700;color:#24455f;font-size:13px;padding:9px 0}.mac-doc .mac-details{margin-top:12px}.mac-doc .mac-details summary:focus-visible{outline:2px solid #2b72b8}.mac-doc .mac-code{overflow-wrap:anywhere}.mac-doc .mac-note{border-left-color:#a77736;background:#fcf6e9}.mac-doc .mac-number{font-variant-numeric:tabular-nums}.mac-doc .mac-muted{color:#64788b;font-weight:400}
+@media(max-width:600px){.mac-doc .mac-flow{grid-template-columns:1fr 1fr}.mac-doc .mac-flow>div:nth-child(2):after{display:none}.mac-doc .mac-kpis{grid-template-columns:1fr}.mac-doc .mac-cross-row{grid-template-columns:112px minmax(0,1fr) 48px;gap:6px}.mac-doc .mac-table{min-width:570px}}
+
 </style>
 </head>
 <body>
@@ -367,6 +372,7 @@
        <span class="vmap-nav-label">vmap</span>
        <button data-view="concurrent-serving-vmap-results">Performance Results</button>
        <button data-view="concurrent-serving-vmap-xprof">XProf Traces</button>
+       <button data-view="concurrent-serving-wide-mac">Wide MAC Analysis</button>
       </div>
       <div class="vmap-subnav" aria-label="lax.map profiling pages">
        <span class="vmap-nav-label">lax.map</span>
@@ -405,7 +411,7 @@
 <div class="main">
 <header class="topbar"><div class="topbar-left"><span class="dot"></span> HEIR → CROSS · TPU</div><div class="topbar-right">Compilation · preparation · inference</div></header>
 <div class="mobile-campaign-heading"><strong>Benchmark campaigns</strong><span>November 25 · FP64 | November 22 · Archived</span></div>
-<nav class="mobile-nav" aria-label="Benchmark campaign navigation"><button data-view="validation-nov25">Nov 25 · FP64 Validation</button><button data-view="precision-fixes-nov25">Nov 25 · Precision Fixes</button><button data-view="concurrent-serving">Nov 25 · Concurrent Serving</button><button data-view="concurrent-serving-optimization">Nov 25 · Concurrency Optimization</button><button data-view="concurrent-serving-mapping">Nov 25 · vmap and lax.map</button><button data-view="concurrent-serving-vmap-results">Nov 25 · vmap Results</button><button data-view="concurrent-serving-vmap-xprof">Nov 25 · vmap XProf</button><button data-view="concurrent-serving-laxmap-results">Nov 25 · lax.map Results</button><button data-view="concurrent-serving-laxmap-xprof">Nov 25 · lax.map XProf</button><button data-view="singlechip-results-nov25">Nov 25 · Single-Chip Results</button><button data-view="singlechip-xprof-nov25">Nov 25 · Single-Chip XProf</button><span class="mobile-campaign-divider">Nov 22 · Archive</span><button class="active" data-view="motivation">01 Motivation</button><button data-view="overview">02 Pipeline</button><button data-view="architecture">03 Optimization</button><button data-view="results">04 Results</button><button data-view="results-online">04a Online</button><button data-view="results-offline">04b Offline</button><button data-view="validation">05 Validation</button><button data-view="xprof">06 XProf</button></nav>
+<nav class="mobile-nav" aria-label="Benchmark campaign navigation"><button data-view="validation-nov25">Nov 25 · FP64 Validation</button><button data-view="precision-fixes-nov25">Nov 25 · Precision Fixes</button><button data-view="concurrent-serving">Nov 25 · Concurrent Serving</button><button data-view="concurrent-serving-optimization">Nov 25 · Concurrency Optimization</button><button data-view="concurrent-serving-mapping">Nov 25 · vmap and lax.map</button><button data-view="concurrent-serving-vmap-results">Nov 25 · vmap Results</button><button data-view="concurrent-serving-vmap-xprof">Nov 25 · vmap XProf</button><button data-view="concurrent-serving-wide-mac">Nov 25 · Wide MAC Analysis</button><button data-view="concurrent-serving-laxmap-results">Nov 25 · lax.map Results</button><button data-view="concurrent-serving-laxmap-xprof">Nov 25 · lax.map XProf</button><button data-view="singlechip-results-nov25">Nov 25 · Single-Chip Results</button><button data-view="singlechip-xprof-nov25">Nov 25 · Single-Chip XProf</button><span class="mobile-campaign-divider">Nov 22 · Archive</span><button class="active" data-view="motivation">01 Motivation</button><button data-view="overview">02 Pipeline</button><button data-view="architecture">03 Optimization</button><button data-view="results">04 Results</button><button data-view="results-online">04a Online</button><button data-view="results-offline">04b Offline</button><button data-view="validation">05 Validation</button><button data-view="xprof">06 XProf</button></nav>
 <main class="content" id="mainContent">
 <section class="screen" id="view-validation-nov25" aria-labelledby="validationNov25Title">
 <div class="fdv-wrap">
@@ -820,7 +826,7 @@ outputs = jax.lax.map(
    </div>
    <p style="margin-top:12px">Unavailable Native traces: LeNet 32K with 1 or 8 chips; AlexNet-Tiny 32K with 1 chip. End-to-end timing extraction is separate from these server results; the original end-to-end traces are available on the XProf page.</p>
   </article>
-  <div class="btn-row"><button class="btn secondary" data-view="concurrent-serving-vmap-xprof">Explore original XProf traces →</button></div>
+  <div class="btn-row"><button class="btn secondary" data-view="concurrent-serving-vmap-xprof">Explore original XProf traces →</button><button class="btn secondary" data-view="concurrent-serving-wide-mac">Wide MAC Analysis →</button></div>
  </div>
 </section>
 <section class="screen" id="view-concurrent-serving-vmap-xprof" aria-labelledby="vmapXprofTitle">
@@ -858,6 +864,130 @@ outputs = jax.lax.map(
   <div class="btn-row"><button class="btn secondary" data-view="concurrent-serving-vmap-results">← vmap performance results</button></div>
  </div>
 </section>
+
+<section class="screen" id="view-concurrent-serving-wide-mac" aria-labelledby="wideMacTitle">
+ <div class="fdv-wrap serving-doc mac-doc">
+  <div class="eyebrow">November 25, 2026 / Concurrent Serving / vmap / Wide MAC Analysis</div>
+  <h1 id="wideMacTitle">Wide MAC Analysis</h1>
+  <p class="lede">Identifying the kernel families responsible for increasing amortized device execution cost as the local batch size grows.</p>
+  <div class="result-kpis">
+   <div class="result-kpi"><strong>24</strong><span>HEIR vmap configurations analyzed</span></div>
+   <div class="result-kpi"><strong>1.17–2.25×</strong><span>Wide MAC per-image cost at batch 8 vs. 1</span></div>
+   <div class="result-kpi"><strong>70–100%</strong><span>Share of gross kernel-family cost increases</span></div>
+  </div>
+  <article class="serve-card">
+   <h2>1. Motivation</h2>
+   <p>Our concurrent serving experiments reveal superlinear scaling in several configurations. With eight encrypted inference requests distributed over 1, 2, 4, or 8 TPU chips, the number of images per chip changes from 8 to 4, 2, or 1. This motivates investigating which computations become more expensive per image as the local batch size increases.</p>
+   <p>We developed a Python-based analysis pipeline to examine the complete recorded XLA operation timeline, rather than selecting MAC kernels in advance. The scripts extract execution events and compiled HLO metadata from XProf <code>.xplane.pb</code> files, classify operations into computational families, and aggregate and normalize their durations by the number of images processed per chip. Comparing each family's per-image cost across all 24 configurations identifies the families responsible for the increase.</p>
+   <div class="mac-flow" aria-label="Profiling analysis pipeline">
+    <div><strong>Extract</strong>XProf operation names, durations and HLO metadata</div>
+    <div><strong>Classify</strong>Source location, HLO category and operand count</div>
+    <div><strong>Compare</strong>Per-image family timing at local batches 1, 2, 4 and 8</div>
+    <div class="mac-accent"><strong>Identify</strong>Wide MAC as the largest contributor to gross increases</div>
+   </div>
+   <p class="serve-caption">The family-level comparison accounts for changes in XLA's fusion boundaries between separate compilations; kernel names need not match one-to-one.</p>
+  </article>
+  <article class="serve-card">
+   <h2>2. What is a Wide MAC kernel?</h2>
+   <p>Here, a <strong>kernel</strong> is a compiled XLA computation executed on the TPU, represented by an optimized HLO operation in XProf's device timeline. A fused kernel can combine many HEIR operations and their underlying CROSS/JAX arithmetic.</p>
+   <p>A multiply-accumulate (MAC) computation multiplies ciphertext operands by encoded plaintext weights and accumulates the products through modular ciphertext addition. Such weighted sums arise in the linear layers of encrypted neural network inference.</p>
+   <div class="mac-equation">y = c<sub>0</sub>p<sub>0</sub> + c<sub>1</sub>p<sub>1</sub> + … + c<sub>k−1</sub>p<sub>k−1</sub></div>
+   <p>For AlexNet-Tiny 16K, HEIR lowers the first convolution and average-pooling layers to a 256 × 768 matrix-vector multiplication using the baby-step giant-step (BSGS) diagonal method. Each of 15 nonzero giant-step blocks contains 16 <code>jaxiteword.mul_plain</code> operations and 15 <code>jaxiteword.add</code> operations. XLA combines these operations and their modular arithmetic into a large fusion.</p>
+   <svg class="mac-kernel-diagram" viewBox="0 0 640 245" role="img" aria-labelledby="macTreeTitle" xmlns="http://www.w3.org/2000/svg">
+    <title id="macTreeTitle">Representative first-layer 16-term MAC: unrotated ciphertext and 15 rotations each multiplied by a plaintext diagonal, then added in a balanced tree</title>
+    <g font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">
+     <rect x="225" y="5" width="190" height="32" rx="6" fill="#eaf2fc" stroke="#8eb6da"/><text x="320" y="25" fill="#24455f">Encrypted input c</text>
+     <path d="M320 37 V47 H80 V58 M320 47 H240 V58 M320 47 H400 V58 M320 47 H560 V58" fill="none" stroke="#91a5b8"/>
+     <rect x="20" y="58" width="120" height="30" rx="5" fill="#eaf2fc" stroke="#8eb6da"/><text x="80" y="77" fill="#24455f">Original c</text><rect x="32" y="104" width="96" height="27" rx="5" fill="#eaf8f3" stroke="#8bbfb0"/><text x="80" y="122" fill="#126957">Plaintext p0</text><path d="M80 88 V96 H153 V150 H130 M80 131 V140" fill="none" stroke="#91a5b8"/><rect x="30" y="140" width="100" height="25" rx="4" fill="#fcf6e9" stroke="#caa46e"/><text x="80" y="157" fill="#80591f">Modular multiply</text><path d="M80 165 V177 H320 V184" fill="none" stroke="#91a5b8"/><rect x="180" y="58" width="120" height="30" rx="5" fill="#eaf2fc" stroke="#8eb6da"/><text x="240" y="77" fill="#24455f">Rot(c, 1)</text><rect x="192" y="104" width="96" height="27" rx="5" fill="#eaf8f3" stroke="#8bbfb0"/><text x="240" y="122" fill="#126957">Plaintext p1</text><path d="M240 88 V96 H313 V150 H290 M240 131 V140" fill="none" stroke="#91a5b8"/><rect x="190" y="140" width="100" height="25" rx="4" fill="#fcf6e9" stroke="#caa46e"/><text x="240" y="157" fill="#80591f">Modular multiply</text><path d="M240 165 V177 H320 V184" fill="none" stroke="#91a5b8"/><rect x="340" y="58" width="120" height="30" rx="5" fill="#eaf2fc" stroke="#8eb6da"/><text x="400" y="77" fill="#24455f">Rot(c, 2)</text><rect x="352" y="104" width="96" height="27" rx="5" fill="#eaf8f3" stroke="#8bbfb0"/><text x="400" y="122" fill="#126957">Plaintext p2</text><path d="M400 88 V96 H473 V150 H450 M400 131 V140" fill="none" stroke="#91a5b8"/><rect x="350" y="140" width="100" height="25" rx="4" fill="#fcf6e9" stroke="#caa46e"/><text x="400" y="157" fill="#80591f">Modular multiply</text><path d="M400 165 V177 H320 V184" fill="none" stroke="#91a5b8"/><rect x="500" y="58" width="120" height="30" rx="5" fill="#eaf2fc" stroke="#8eb6da"/><text x="560" y="77" fill="#24455f">Rot(c, 15)</text><rect x="512" y="104" width="96" height="27" rx="5" fill="#eaf8f3" stroke="#8bbfb0"/><text x="560" y="122" fill="#126957">Plaintext p15</text><path d="M560 88 V96 H633 V150 H610 M560 131 V140" fill="none" stroke="#91a5b8"/><rect x="510" y="140" width="100" height="25" rx="4" fill="#fcf6e9" stroke="#caa46e"/><text x="560" y="157" fill="#80591f">Modular multiply</text><path d="M560 165 V177 H320 V184" fill="none" stroke="#91a5b8"/>
+     <text x="480" y="79" fill="#64748b" font-size="17">…</text>
+     <rect x="202" y="184" width="236" height="28" rx="5" fill="#fcf6e9" stroke="#caa46e"/><text x="320" y="202" fill="#80591f">Balanced tree · 15 modular additions</text><path d="M320 212 V220" stroke="#91a5b8"/><text x="320" y="236" fill="#24455f">One output ciphertext (before giant-step rotation)</text>
+    </g>
+   </svg>
+   <p class="serve-caption">Logical computation of a representative 16-term block. The rotations are produced beforehand; XLA also absorbs their final polynomial assembly into some fusions.</p>
+   <h3>Classification rule</h3>
+   <p>We classify an XLA operation as <strong>Wide MAC</strong> when all three conditions hold:</p>
+   <ol><li>It is an XLA-generated fusion.</li><li>Its source-location metadata is <code>finite_field.py:625</code>.</li><li>It has at least 40 input operands.</li></ol>
+   <p>Wide MAC is our analytical label, not a predefined HEIR, CROSS, or XLA kernel type. The rule is a profiling heuristic rather than a mathematical definition of a MAC.</p>
+  </article>
+  <article class="serve-card">
+   <h2>3. Understanding the classification criteria</h2>
+   <h3>A. Source-location metadata</h3>
+   <p>XLA preserves source-file and line-number metadata for compiled operations. A fusion can contain thousands of instructions from several CROSS functions, while its outer HLO operation has one associated source location. In the Wide MAC fusions inspected here, that metadata corresponds to the final conditional subtraction of modular reduction:</p>
+   <pre><code># CROSS finite_field.py:625
+jnp.where(z &gt;= moduli, z - moduli, z)</code></pre>
+   <p>For each RNS modulus, this selects the reduced value when the intermediate remainder is at least the modulus. It completes the modular reduction. The source field identifies that code location; it is not a measurement of time spent on that Python line.</p>
+   <div class="mac-flow" aria-label="CROSS code inside the representative fusion">
+    <div><strong>Products</strong><code>ptct_mul.py:188</code></div>
+    <div><strong>Additions</strong><code>headd.py:69</code></div>
+    <div><strong>Barrett reduction</strong><code>finite_field.py:608–624</code></div>
+    <div class="mac-accent"><strong>Final select</strong><code>finite_field.py:625</code></div>
+   </div>
+   <div class="mac-equation" style="font-size:13px;text-align:left"><code>add_select_fusion.423</code><br><strong>Source Info:</strong> <code>finite_field.py:625</code> &nbsp; · &nbsp; <strong>n_operands:</strong> 71</div>
+   <p style="margin-top:12px">Our analysis uses XProf's <code>Source Info</code> and <code>n_operands</code> fields for recorded operations. For operations without trace events, the embedded optimized HLO provides <code>source_file</code>, <code>source_line</code>, and <code>operand_ids</code>. These let us apply the same classification to scheduled fusions even when their timings are not directly recorded.</p>
+   <h3>B. What is an input operand? A concrete 71-operand kernel</h3>
+   <p>An operand is an input value to the fused HLO operation. In this example, every operand is an array, not an individual scalar, weight, image, or MAC term. <code>add_select_fusion.423</code> comes from the one-image-per-chip AlexNet-Tiny 16K compilation. It computes 16 ciphertext–plaintext products and their sum.</p>
+   <div class="mac-table-wrap"><table class="serve-table mac-table"><thead><tr><th scope="col">Operand type</th><th scope="col">Shape (uint32)</th><th scope="col">Count</th></tr></thead><tbody>
+    <tr><th scope="row">Original ciphertext</th><td><code>[1,2,128,128,18]</code></td><td>1</td></tr>
+    <tr><th scope="row">Rotated ciphertext polynomial components</th><td><code>[1,1,128,128,18]</code></td><td>30</td></tr>
+    <tr><th scope="row">Plaintext coefficient halves</th><td><code>[128,128,18]</code></td><td>32</td></tr>
+    <tr><th scope="row">Arithmetic constants</th><td><code>[18]</code></td><td>8</td></tr>
+    <tr class="mac-highlight"><th scope="row">Total</th><td>16 MAC terms</td><td>71</td></tr>
+   </tbody></table></div>
+   <div role="img" aria-label="71 input arrays: 31 ciphertext arrays, 32 plaintext arrays, 8 arithmetic constant arrays" style="display:flex;height:28px;border-radius:5px;overflow:hidden;margin:14px 0 5px;color:white;text-align:center;font-weight:700;font-size:12px;line-height:28px"><div style="flex:31;background:#2b72b8">31</div><div style="flex:32;background:#15826e">32</div><div style="flex:8;background:#a77736">8</div></div>
+   <div class="mac-legend"><span><i style="background:#2b72b8"></i>Ciphertext arrays</span><span><i style="background:#15826e"></i>Plaintext arrays</span><span><i style="background:#a77736"></i>Constant vectors</span></div>
+   <ul>
+    <li><strong>Ciphertext arrays:</strong> the original ciphertext holds two polynomial components in one array. The 15 rotated copies arrive as two separate polynomial arrays each because XLA absorbs the final rotation assembly into the MAC fusion. The 128 × 128 layout represents the 16,384 coefficients; 18 is the number of RNS limbs at this stage.</li>
+    <li><strong>Plaintext arrays:</strong> the 16 encoded plaintext diagonals each have a low and high 16-bit coefficient array, generated by <code>x &amp; 65535</code> and <code>x &gt;&gt; 16</code>. This supports emulating 64-bit integer multiplication using smaller integer operations on the TPU. They are two representations of each weight, not 32 different weights. XLA performs the plaintext split before the fusion and splits the ciphertext coefficients inside it.</li>
+    <li><strong>Arithmetic constants:</strong> eight per-limb vectors include RNS moduli and precomputed Barrett reduction parameters. These depend on the cryptographic context, rather than on an input image. Moduli define the residue rings; the Barrett parameters enable quotient estimation and modular reduction using multiplication, shifts, and subtraction instead of general integer division.</li>
+   </ul>
+   <p>The 71-operand fusion contains <strong>2,746 HLO instructions</strong>, including 467 multiplies, 621 adds, plus shifts, masks, subtracts, comparisons, selects, broadcasts and padding. These counts refer to low-level instructions in the fusion body, not to 467 homomorphic products.</p>
+   <h3>C. Why use a 40-operand cutoff?</h3>
+   <p>Many small modular arithmetic fusions end at the same source location. The operand cutoff distinguishes larger fusions from these smaller operations. For example, a fusion with 71 operands at line 625 qualifies, while one with 8 operands at the same line does not. A fusion with 50 operands but a different source location also does not qualify.</p>
+   <p>We inspected the compiled bodies of all 85 matches in the one-image-per-chip AlexNet-Tiny 16K (29) and LeNet 8K (56) traces. Each contains ciphertext–plaintext multiplications and a modular addition tree; some also contain pieces of rotation or rescaling. The threshold of 40 is an empirically chosen cutoff, not a natural boundary or a direct count of MAC terms. Kernel counts can differ across compilations.</p>
+   <p>Independent pre-emitter IR analysis finds the MAC computations by traversing single-use <code>jaxiteword.add</code> trees back to <code>jaxiteword.mul_plain</code> leaves. Across the three ring sizes, AlexNet-Tiny has 39 trees (464/464 plaintext multiplications covered) and LeNet has 65 (1,583/1,584). The largest first-layer trees match the corresponding XLA fusions, although smaller trees do not always map one-to-one. The analyzed IR and traced programs are from different copies with the same build date; correspondence is established by structure and data flow, not direct source-line mapping.</p>
+  </article>
+  <article class="serve-card">
+   <h2>4. Profiling methodology</h2>
+   <p>We process server XProf traces from all 24 HEIR vmap configurations: two models, three ring degrees, and four TPU chip counts. The analysis reads the <code>XLA Modules</code> and <code>XLA Ops</code> timelines on TPU:0 through JAX's <code>ProfileData</code> API. It sums top-level operation durations per device step (avoiding double-counting nested events), groups them by HLO metadata and category, and summarizes the post-warmup steps by median.</p>
+   <p><strong>Missing events:</strong> some scheduled HLO operations have no recorded timing event. We align the recorded operations with the embedded compiled HLO schedule. Where a gap contains an unrecorded nontrivial operation, we credit the gap to that operation; if there are several, we divide the gap in proportion to output element counts. This is an estimate, not a direct timing measurement. Gaps without identified missing operations are not assigned to a kernel family. Reported closure is 0.994–0.9999 across all configurations.</p>
+   <div class="mac-equation" style="font-size:14px">Per-image family time = family device-step time ÷ images per chip</div>
+   <p style="margin-top:12px">All times below are <strong>amortized device milliseconds per image on chip 0</strong>, not individual request latency or host server time. The global batch is fixed at eight images; the 8-chip configuration uses one image per chip and the 1-chip configuration uses eight. Family medians and module-duration medians are computed separately, so rounded family values need not sum exactly to the reported device time.</p>
+   <p class="mac-subtle">Analysis scripts: <code>op_rows.py</code>, <code>family_decomp.py</code>, <code>family_table.py</code>, <code>wide_mac_table.py</code>, <code>inspect_wide_kernel.py</code> and <code>wide_kernel_lineage.py</code>. The family and Wide MAC tables are derived from the existing traces; no additional TPU execution was required.</p>
+  </article>
+  <article class="serve-card">
+   <h2>5. Performance results</h2>
+   <div class="vmap-controls">
+    <label>Model <select id="macModel"><option>AlexNet-Tiny</option><option>LeNet</option></select></label>
+    <label>Ring degree <select id="macRing"><option>8K</option><option selected>16K</option><option>32K</option></select></label>
+   </div>
+   <h3>A. Kernel-family latency breakdown</h3>
+   <p>Compare all seven operation families for the selected configuration. Each cell is the total measured plus recovered time in ms/image. The ratio is the eight-images-per-chip cost divided by the one-image-per-chip cost.</p>
+   <div class="mac-table-wrap"><table class="serve-table mac-table"><thead><tr><th scope="col">Kernel family</th><th scope="col">1 img<br><small>8 chips</small></th><th scope="col">2 img<br><small>4 chips</small></th><th scope="col">4 img<br><small>2 chips</small></th><th scope="col">8 img<br><small>1 chip</small></th><th scope="col">8 / 1</th></tr></thead><tbody id="macFamilyTable"></tbody></table></div>
+   <p class="mac-subtle" style="margin-top:12px">Other ff625 contains smaller modular-reduction fusions. Matrix-unit operations include NTT computations; the rotation and other-vector groups are assigned by HLO category and source metadata. Formatting includes copies and layout operations, while Other covers remaining operations.</p>
+   <h3>B. Wide MAC latency and contribution</h3>
+   <div class="mac-kpis" aria-live="polite"><div><strong id="macSlowdown">—</strong><span>Wide MAC per-image cost ratio · batch 8 / 1</span></div><div><strong id="macShare">—</strong><span>Wide MAC share of device execution · batch 1 → 8</span></div><div><strong id="macGross">—</strong><span>Share of gross family cost increases</span></div></div>
+   <div id="macChart"></div>
+   <div class="mac-legend"><span><i style="background:#b57b37"></i>Wide MAC</span><span><i style="background:#a4b7c8"></i>Remaining device execution</span></div>
+   <div class="mac-table-wrap"><table class="serve-table mac-table"><thead><tr><th scope="col">Images/chip</th><th scope="col">Wide MAC kernels/step</th><th scope="col">Wide MAC ms/img</th><th scope="col">Device ms/img</th><th scope="col">MAC share</th></tr></thead><tbody id="macWideTable"></tbody></table></div>
+   <details class="mac-details"><summary>Measured versus recovered Wide MAC timing</summary>
+    <div class="mac-table-wrap"><table class="serve-table mac-table"><thead><tr><th scope="col">Images/chip</th><th scope="col">Missing kernels/step (median)</th><th scope="col">Measured ms/step</th><th scope="col">Recovered ms/step (estimate)</th></tr></thead><tbody id="macRecoveredTable"></tbody></table></div>
+    <p class="mac-subtle">Counts come from the compiled program. Fractional missing counts are medians. Measured and recovered values are summarized separately, so adding the displayed medians can differ slightly from the median of their per-step sum.</p>
+   </details>
+   <p id="macSelectedNote" class="serve-note mac-note" aria-live="polite"></p>
+   <h3>C. Cross-configuration consistency</h3>
+   <p>Wide MAC per-image cost at eight images per chip relative to one image per chip (1× baseline):</p>
+   <div id="macCrossChart"></div>
+   <p class="mac-subtle">Five of six model–ring pairs show monotonically increasing per-image Wide MAC cost; AlexNet-Tiny 32K decreases slightly from local batch four to eight but remains 1.42× above its local-batch-one baseline.</p>
+   <h3>D. Contribution to the latency increase</h3>
+   <div class="mac-table-wrap"><table class="serve-table mac-table"><thead><tr><th scope="col">Model / ring</th><th scope="col">Wide MAC Δ ms/img</th><th scope="col">Device Δ ms/img</th><th scope="col">Share of gross increases</th></tr></thead><tbody id="macContributionTable"></tbody></table></div>
+   <p style="margin-top:12px">The gross-increase share is the Wide MAC increase divided by the sum of positive changes across all seven families. It is not the share of net device latency growth: other families can become cheaper as batching increases. Endpoint changes are reported from the unrounded analysis summary and may differ by 0.01 ms from subtracting rounded table cells.</p>
+   <p><strong>Finding:</strong> Wide MAC is the largest contributor to gross per-image kernel-family cost increases in all six model–ring pairs (70–100%). Overall device time per image increases in five of the six; AlexNet-Tiny 8K is the exception, where improvements in other families offset the Wide MAC increase.</p>
+   <p class="mac-subtle">Recovered time is zero at local batch one for all configurations, but some larger-batch results depend on estimates from missing trace events. The comparisons establish the bottleneck and motivate further investigation; they do not establish its physical cause.</p>
+  </article>
+  <div class="btn-row"><button class="btn secondary" data-view="concurrent-serving-vmap-results">← vmap performance results</button><button class="btn secondary" data-view="concurrent-serving-vmap-xprof">Explore original XProf traces →</button></div>
+ </div>
+</section>
+
 <section class="screen" id="view-concurrent-serving-laxmap-results" aria-labelledby="laxmapResultsTitle">
  <div class="fdv-wrap serving-doc">
   <div class="eyebrow">November 25, 2026 / Concurrent Serving / lax.map / Performance Results</div>
@@ -1790,9 +1920,9 @@ document.querySelectorAll('[data-singlechip-variant]').forEach(b=>b.addEventList
 ['singlechipModel','singlechipRing'].forEach(id=>document.getElementById(id).addEventListener('change',singlechipSelectTrace));
 singlechipRenderChart();singlechipRenderTables();singlechipSelectTrace();
 
-const viewNames=['validation-nov25','precision-fixes-nov25','concurrent-serving','concurrent-serving-optimization','concurrent-serving-mapping','concurrent-serving-vmap-results','concurrent-serving-vmap-xprof','concurrent-serving-laxmap-results','concurrent-serving-laxmap-xprof','singlechip-results-nov25','singlechip-xprof-nov25','motivation','overview','architecture','results','results-online','results-offline','validation','xprof'];
+const viewNames=['validation-nov25','precision-fixes-nov25','concurrent-serving','concurrent-serving-optimization','concurrent-serving-mapping','concurrent-serving-vmap-results','concurrent-serving-vmap-xprof','concurrent-serving-wide-mac','concurrent-serving-laxmap-results','concurrent-serving-laxmap-xprof','singlechip-results-nov25','singlechip-xprof-nov25','motivation','overview','architecture','results','results-online','results-offline','validation','xprof'];
 let lastFocus=null; let currentView='motivation';
-function navigate(view,recordHash=true){if(!viewNames.includes(view))return;currentView=view;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view); if(b.matches('.nav button')) b.setAttribute('aria-current',b.dataset.view===view?'page':'false');});document.querySelectorAll('.nav button[data-view="results"]').forEach(b=>b.classList.toggle('parent-active',view==='results-online'||view==='results-offline'));document.querySelectorAll('.nav button[data-view="validation-nov25"]').forEach(b=>b.classList.toggle('parent-active',view==='precision-fixes-nov25'));document.querySelectorAll('.nav button[data-view="concurrent-serving"]').forEach(b=>b.classList.toggle('parent-active',['concurrent-serving-optimization','concurrent-serving-mapping','concurrent-serving-vmap-results','concurrent-serving-vmap-xprof','concurrent-serving-laxmap-results','concurrent-serving-laxmap-xprof'].includes(view)&&!b.closest('.serving-subnav')));document.querySelectorAll('.nav button[data-view="singlechip-results-nov25"]').forEach(b=>b.classList.toggle('parent-active',view==='singlechip-xprof-nov25'&&!b.closest('.singlechip-subnav')));document.querySelector('.campaign-sidebar .nav button[data-view="'+view+'"]')?.closest('.campaign-group')?.setAttribute('open','');if(recordHash)history.replaceState(null,'','#'+view);hideTip();window.scrollTo({top:0,behavior:'instant'});}
+function navigate(view,recordHash=true){if(!viewNames.includes(view))return;currentView=view;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view); if(b.matches('.nav button')) b.setAttribute('aria-current',b.dataset.view===view?'page':'false');});document.querySelectorAll('.nav button[data-view="results"]').forEach(b=>b.classList.toggle('parent-active',view==='results-online'||view==='results-offline'));document.querySelectorAll('.nav button[data-view="validation-nov25"]').forEach(b=>b.classList.toggle('parent-active',view==='precision-fixes-nov25'));document.querySelectorAll('.nav button[data-view="concurrent-serving"]').forEach(b=>b.classList.toggle('parent-active',['concurrent-serving-optimization','concurrent-serving-mapping','concurrent-serving-vmap-results','concurrent-serving-vmap-xprof','concurrent-serving-wide-mac','concurrent-serving-laxmap-results','concurrent-serving-laxmap-xprof'].includes(view)&&!b.closest('.serving-subnav')));document.querySelectorAll('.nav button[data-view="singlechip-results-nov25"]').forEach(b=>b.classList.toggle('parent-active',view==='singlechip-xprof-nov25'&&!b.closest('.singlechip-subnav')));document.querySelector('.campaign-sidebar .nav button[data-view="'+view+'"]')?.closest('.campaign-group')?.setAttribute('open','');if(recordHash)history.replaceState(null,'','#'+view);hideTip();window.scrollTo({top:0,behavior:'instant'});}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
 function detailsFor(target){if(target.dataset.detail)return DATA[target.dataset.detail];if(target.dataset.pipeline){const n=Number(target.dataset.pipeline); if(n===11)return null;const p=PIPELINE[n-1];return {tag:'Pipeline · Step '+n,title:p[0],summary:p[1]+'.',points:n===12?DATA.emitter.points:n===13?DATA['offline-array'].points:n===14?DATA.execute.points:['This stage is represented in the user-provided HEIR → CROSS → TPU pipeline diagram.'],cta:n===12?{label:'Explore the emitter',view:'architecture'}:n===13||n===14?{label:'See offline and online paths',view:'architecture'}:null};}return null;}
 const tip=document.getElementById('tooltip');let tipTimeout;
@@ -1842,5 +1972,44 @@ document.getElementById('jump11').addEventListener('click',()=>{const target=doc
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();return}if(e.target.matches('input,textarea,select')||document.getElementById('drawer').classList.contains('show'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const next=Math.max(0,Math.min(viewNames.length-1,viewNames.indexOf(currentView)+(e.key==='ArrowRight'?1:-1)));navigate(viewNames[next])}});
 if(viewNames.includes(location.hash.slice(1)))navigate(location.hash.slice(1),false);
 else navigate('validation-nov25',false);
+
+/* Wide MAC: family_table.py totals, wide_mac_table.py measured/recovered breakdown. */
+(function(){
+ const data=[["AlexNet-Tiny","8K",[3.95,5.34,2.87,1.73,4.11,0.76,0.76,19.65,0],[4.14,5.29,2.26,1.08,3.91,0.68,0.51,17.92,0],[5.38,4.74,0.94,0.66,3.61,0.58,0.42,16.36,0],[8.06,4.51,0.55,0.63,3.42,0.58,0.26,18.02,2]],["AlexNet-Tiny","16K",[8.37,10.21,5.4,2.05,7.73,1.95,1.28,37.16,0],[11.96,9.45,4.41,1.47,7.25,1.93,0.98,37.51,0],[16.78,9.27,1.98,1.31,6.83,1.9,0.6,38.69,3.93],[18.84,9.4,3.46,1.51,6.8,2.56,0.74,43.32,4.07]],["AlexNet-Tiny","32K",[27.15,19.13,10.63,4.69,14.14,4.17,2.42,82.52,0],[35.88,18.62,9.06,3.27,14.15,4.51,1.25,86.81,7.79],[38.91,19.61,11.65,3.68,13.73,5.83,1.27,94.73,10.89],[38.42,20.3,10.53,5.27,13.17,7.3,1.28,96.28,1.51]],["LeNet","8K",[14.37,8.6,4.75,2.16,7.38,1.13,1.76,40.31,0],[18.02,8.41,3.76,1.75,6.75,1.09,0.94,40.8,0],[27.38,7.66,1.57,1.16,6.45,0.96,0.62,45.86,0],[31.68,7.44,0.87,1.06,5.81,0.95,0.39,48.21,2.81]],["LeNet","16K",[39.77,16.38,8.99,3.51,14.11,3.5,2.4,88.87,0],[56.11,15.28,7.36,2.47,13.76,3.36,1.46,99.91,0],[64.18,14.84,3.17,2.24,12.1,3.14,1.03,100.75,5.7],[67.61,14.89,5.16,2.54,11.61,4.24,1.24,107.31,6.57]],["LeNet","32K",[115.95,31.32,17.62,7.54,27.95,7.25,3.66,211.63,0],[128.37,30.46,15.78,5.47,25.28,7.68,2.47,215.63,15.32],[132.37,31.38,15.48,5.61,23.94,9.88,2.33,221.06,21.81],[135.26,32.19,17.38,9.13,24.6,12.47,2.19,233.26,6.64]]];
+ const wide=[[[29,0,3.95,0],[29,0,8.28,0],[29,0,21.53,0],[29,5.5,50.39,14.07]],[[29,0,8.37,0],[29,0,23.92,0],[29,5,53.26,13.85],[29,5,123.63,27.11]],[[29,0,27.15,0],[29,5,57.66,14.11],[29,6,117.29,38.38],[29,1,302.74,4.59]],[[56,0,14.37,0],[55,0,36.04,0],[55,0,109.54,0],[55,2.5,238.22,15.23]],[[56,0,39.77,0],[55,0,112.23,0],[55,4,238.67,18.07],[55,3,507.91,32.93]],[[55,0,115.95,0],[54,3.5,235.27,21.46],[54,6.5,462.11,67.37],[54,1,1053.58,28.47]]];
+ const summary=[[2.04,100,4.11,-1.63],[2.25,94,10.47,6.16],[1.42,70,11.27,13.76],[2.21,100,17.32,7.9],[1.7,97,27.83,18.44],[1.17,72,19.3,21.64]];
+ const labels=['Wide MAC','Other ff625 (small modular-reduction fusions)','Rotation','Matrix unit','Other vector','Formatting','Other','Total device time','Recovered time (all families)'];
+ const batches=[1,2,4,8];
+ const fmt=n=>n.toFixed(2);
+ const delta=n=>(n>=0?'+':'−')+Math.abs(n).toFixed(2);
+ const el=id=>document.getElementById(id);
+ function render(){
+  const ix=data.findIndex(d=>d[0]===el('macModel').value&&d[1]===el('macRing').value);
+  if(ix<0)return;
+  const d=data[ix], rows=d.slice(2), w=wide[ix], sm=summary[ix];
+  el('macFamilyTable').innerHTML=labels.map((label,j)=>{
+   const a=rows.map(r=>r[j]);
+   const ratio=a[0]>0&&j!==8?fmt(a[3]/a[0])+'×':'—';
+   return '<tr'+(j===0?' class="mac-highlight"':'')+'><th scope="row">'+label+'</th>'+a.map(v=>'<td>'+fmt(v)+'</td>').join('')+'<td>'+ratio+'</td></tr>';
+  }).join('');
+  el('macSlowdown').textContent=sm[0].toFixed(2)+'×';
+  const share=r=>100*r[0]/r[7];
+  el('macShare').textContent=share(rows[0]).toFixed(1)+'% → '+share(rows[3]).toFixed(1)+'%';
+  el('macGross').textContent=sm[1]+'%';
+  const W=640,H=310,base=253,top=25,maxVal=Math.max(...rows.map(r=>r[7])),max=Math.ceil(maxVal*1.12/(maxVal>100?50:maxVal>40?10:5))*(maxVal>100?50:maxVal>40?10:5), y=v=>base-(base-top)*v/max;
+  let svg='<svg class="mac-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+d[0]+' '+d[1]+' stacked device time per image by local batch size" xmlns="http://www.w3.org/2000/svg"><g font-family="system-ui,sans-serif" font-size="12" fill="#52677b">';
+  for(let t=0;t<=4;t++){const v=t*max/4, yy=y(v);svg+='<line x1="65" x2="620" y1="'+yy+'" y2="'+yy+'" stroke="#dce5ed"/><text x="55" y="'+(yy+4)+'" text-anchor="end">'+Number(v.toFixed(2))+'</text>'}
+  rows.forEach((r,i)=>{const x=99+i*139, h1=base-y(r[0]), h2=y(r[0])-y(r[7]);svg+='<rect x="'+x+'" y="'+y(r[7])+'" width="76" height="'+h2+'" fill="#a4b7c8"><title>Remaining device time: '+fmt(r[7]-r[0])+' ms/image</title></rect><rect x="'+x+'" y="'+y(r[0])+'" width="76" height="'+h1+'" fill="#b57b37"><title>Wide MAC: '+fmt(r[0])+' ms/image</title></rect><text x="'+(x+38)+'" y="'+(y(r[7])-7)+'" text-anchor="middle" fill="#24455f" font-weight="650">'+fmt(r[7])+'</text>'+(h1>=17?'<text x="'+(x+38)+'" y="'+(y(r[0])+h1/2+4)+'" text-anchor="middle" fill="white" font-weight="650">'+fmt(r[0])+'</text>':'')+'<text x="'+(x+38)+'" y="272" text-anchor="middle">'+batches[i]+'</text>'});
+  svg+='<path d="M65 25 V253 H620" stroke="#91a5b8" fill="none"/><text x="342" y="296" text-anchor="middle" fill="#24455f">Images per chip</text><text transform="translate(16 139) rotate(-90)" text-anchor="middle">Device ms / image</text></g></svg>';
+  el('macChart').innerHTML=svg;
+  el('macWideTable').innerHTML=rows.map((r,i)=>'<tr><th scope="row">'+batches[i]+'</th><td>'+w[i][0]+'</td><td style="color:#80591f;font-weight:700">'+fmt(r[0])+'</td><td>'+fmt(r[7])+'</td><td>'+share(r).toFixed(1)+'%</td></tr>').join('');
+  el('macRecoveredTable').innerHTML=w.map((r,i)=>'<tr><th scope="row">'+batches[i]+'</th><td>'+r[1]+'</td><td>'+fmt(r[2])+'</td><td>'+fmt(r[3])+'</td></tr>').join('');
+  el('macSelectedNote').textContent='For '+d[0]+' '+d[1]+', Wide MAC increases by '+fmt(sm[2])+' ms/image from local batch 1 to 8, while total device time changes by '+delta(sm[3])+' ms/image. '+(sm[3]<0?'Savings elsewhere outweigh the MAC increase.':'Wide MAC accounts for '+sm[1]+'% of the gross family-level increases.');
+ }
+ el('macCrossChart').innerHTML=data.map((d,i)=>'<div class="mac-cross-row"><span>'+d[0]+' '+d[1]+'</span><div class="mac-cross-track" title="'+summary[i][0].toFixed(2)+'×"><div class="mac-cross-fill" style="width:'+(summary[i][0]/2.5*100)+'%"></div></div><strong>'+summary[i][0].toFixed(2)+'×</strong></div>').join('')+'<p class="mac-subtle">Bar scale: 0–2.5×. A value of 1× would indicate unchanged per-image cost.</p>';
+ el('macContributionTable').innerHTML=data.map((d,i)=>'<tr><th scope="row">'+d[0]+' '+d[1]+'</th><td>'+delta(summary[i][2])+'</td><td>'+delta(summary[i][3])+'</td><td style="color:#80591f;font-weight:700">'+summary[i][1]+'%</td></tr>').join('');
+ el('macModel').addEventListener('change',render);el('macRing').addEventListener('change',render);render();
+})();
+
 </script>
 </body></html>
