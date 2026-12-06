@@ -1047,93 +1047,55 @@ jnp.where(z &gt;= moduli, z - moduli, z)</code></pre>
   return sorted(set(cuts))</code></pre>
 <div class="gran-note"><strong>Why a full rewrite control?</strong> It uses the same generated-function and chain infrastructure but no internal cuts. Comparing it with the original helps isolate the effect of partitioning from the effect of replacing the wrapper.</div><div class="gran-next"><button data-view="region-implementation">Implementation →</button></div></div></section>
 <section class="screen" id="view-region-implementation" aria-labelledby="region-implementation-title"><div class="fdv-wrap gran-doc"><div class="eyebrow">November 25, 2026 campaign / December 3–5 extension / Compilation-Region Granularity</div><h1 id="region-implementation-title">Region Partitioning · Implementation</h1>
-<p>The experiment uses <code>split_region.py</code> to rewrite a copy of the generated <code>*_raw_compiled.py</code>. It leaves the HEIR MLIR pass, the underlying CROSS operations, the original function and the benchmark harness intact. A distinct output path must be supplied. The parser targets the specific generated straight-line Python format rather than arbitrary Python programs.</p>
-<h2>1. Parse the original function</h2><p>Locate <code>_compiled_region_0_raw</code>, extract the prepared operand bindings, parse assignments in order, and collect the return names. Each parsed operation is a pair of a destination name and its original expression. Unsupported assignment formats cause an error.</p>
-<pre><code>HDR = re.compile(r'^(\s+)(\w+) = _region_0_static_args_in\[(\d+)\]$')
-ASSIGN = re.compile(r'^(\s+)(_region_0_value_\d+) = (.*)$')
-NAME = re.compile(r'\b(_region_0_value_\d+|_region_0_arg_0|_region_0_prepared_\d+|'
-                  r'_region_0_evaluator_\d+_state_\d+)\b')</code></pre>
-<p>After parsing, the cut-point routine described in Partitioning Strategies produces a sorted list of exclusive segment ends.</p>
-<h2>2. Determine live inputs and outputs</h2><p>Splitting a function at an assignment does not mean that only its last value is required by the next segment. A value created earlier may be consumed much later. The script records the last use of each recognized value, treating an original return as a use after the last operation.</p>
-<pre><code>uses = [set(NAME.findall(expr)) for _, expr in ops]
-last_use = {}
-for i, used in enumerate(uses):
-  for name in used:
-    last_use[name] = i
-for name in ret:
-  last_use[name] = len(ops)</code></pre>
-<div class="gran-panel"><h3>Concrete example (simplified operation names)</h3><pre><code>v1 = rotate(ct)        # 0
-v2 = multiply(v1, pt1) # 1
-v3 = multiply(ct, pt2) # 2
-v4 = add(v2, v3)       # 3
-# cut = 4
-v5 = rotate(v4)        # 4
-v6 = add(v5, v2)       # 5
-v7 = multiply(v6, pt3)# 6
-return v7</code></pre>
-<div class="gran-table-wrap"><table class="gran-table"><thead><tr><th scope="col">Value</th><th scope="col">Last use (zero-based)</th><th scope="col">Live across cut 4?</th></tr></thead><tbody><tr><th scope="row">v1</th><td>1</td><td>No</td></tr><tr><th scope="row">v2</th><td>5</td><td>Yes</td></tr><tr><th scope="row">v3</th><td>3</td><td>No</td></tr><tr><th scope="row">v4</th><td>4</td><td>Yes</td></tr></tbody></table></div><p>Segment 0 returns <code>v2</code> and <code>v4</code>; segment 1 consumes them. Prepared operands are selected separately from live dynamic ciphertext arrays.</p></div>
-<pre><code>body = ops[prev:cut]
-used = set().union(*uses[prev:cut])
-defined = {name for name, _ in body}
-inputs = sorted(n for n in used if n not in defined and n not in static_index)
-statics = sorted((n for n in used if n in static_index), key=lambda n: static_index[n])
-outputs = sorted(n for n in defined if last_use.get(n, -1) &gt;= cut)</code></pre>
-<h2>3. Generate segment functions and a plan</h2><p>Each segment takes two tuples: required dynamic inputs and required prepared operands. The generated function rebinds the original names, copies the original assignment expressions and returns only its live-outs. The plan records the function, input names, prepared-operand indices, output names and operation count.</p>
-<pre><code>code.append(f'{outer}def _gran_seg_{s}(_gran_in, _gran_static):')
-for i, n in enumerate(inputs):
-  code.append(f'{pad}{n} = _gran_in[{i}]')
-for i, n in enumerate(statics):
-  code.append(f'{pad}{n} = _gran_static[{i}]')
-for name, expr in body:
-  code.append(f'{pad}{name} = {expr}')
-code.append(f'{pad}return ({"".join(o + ", " for o in outputs)})')
-segs.append((s, inputs, [static_index[n] for n in statics], outputs, len(body)))</code></pre>
-<div class="gran-grid"><div class="gran-panel"><h3>Segment 0 · illustrative</h3><pre><code>def _gran_seg_0(_gran_in, _gran_static):
-    ct = _gran_in[0]
-    pt1, pt2 = _gran_static
-    v1 = rotate(ct)
-    v2 = multiply(v1, pt1)
-    v3 = multiply(ct, pt2)
-    v4 = add(v2, v3)
-    return (v2, v4)</code></pre></div><div class="gran-panel"><h3>Segment 1 · illustrative</h3><pre><code>def _gran_seg_1(_gran_in, _gran_static):
-    v2, v4 = _gran_in
-    pt3 = _gran_static[0]
-    v5 = rotate(v4)
-    v6 = add(v5, v2)
-    v7 = multiply(v6, pt3)
-    return (v7,)</code></pre></div></div>
-<p>The script replaces the single <code>jax.jit(_compiled_region_0_raw,</code> site with <code>_GranJit(_gran_plan, _compiled_region_0_raw,</code>. The replacement exposes the same lower/compile calling pattern and retains the original raw function for optional verification. Python's <code>compile(text, ..., 'exec')</code> checks the generated source syntax; it is not XLA compilation.</p>
-<h2>4. Offline: compile all segments before inference</h2><p>The second segment consumes arrays that do not yet exist during preparation. JAX can lower and compile from abstract array descriptors. We propagate output shape and dtype information from each segment using <code>jax.eval_shape</code> rather than executing the actual encrypted inference.</p>
-<pre><code>shapes = {"_region_0_arg_0": jax.ShapeDtypeStruct(self.arg0.shape, self.arg0.dtype)}
-segments, report = [], []
-for index, (fn, inputs, static_idx, outputs, n_ops) in enumerate(self.plan["segments"]):
-  ins = tuple(shapes[n] for n in inputs)
-  statics = tuple(self.static_args[i] for i in static_idx)
-  start = _gran_time.perf_counter()
-  lowered = jax.jit(fn, device=self.device).lower(ins, statics)
-  lower_s = _gran_time.perf_counter() - start
-  start = _gran_time.perf_counter()
-  compiled = lowered.compile()
-  compile_s = _gran_time.perf_counter() - start
-  out_shapes = jax.eval_shape(fn, ins, statics)
-  for name, struct in zip(outputs, out_shapes):
-    shapes[name] = jax.ShapeDtypeStruct(struct.shape, struct.dtype)
-  segments.append((compiled, inputs, static_idx, outputs))</code></pre>
-<div class="gran-panel"><div class="gran-grid"><div><div class="gran-label">Offline preparation</div><div class="gran-flow"><div class="gran-opgroup">Known input shape/dtype</div></div><div class="gran-flow"><div class="gran-opgroup">Lower + compile segment 0</div></div><div class="gran-flow"><div class="gran-opgroup green">eval_shape → v2, v4 descriptors</div></div><div class="gran-flow"><div class="gran-opgroup">Lower + compile segment 1</div></div></div><div><div class="gran-label">Online execution</div><div class="gran-flow"><div class="gran-opgroup">Actual encrypted input</div></div><div class="gran-flow"><div class="gran-opgroup">Run executable 0</div></div><div class="gran-flow"><div class="gran-opgroup green">v2, v4 device array references</div></div><div class="gran-flow"><div class="gran-opgroup">Run executable 1</div></div></div></div></div>
-<p class="gran-caption">The prepared operands are real values passed as arguments to JAX. The name “static” does not mean they are JAX static_argnums constants. Per-segment lowering and compilation measurements exclude eval_shape and other surrounding setup costs.</p>
-<h2>5. Online: execute the compiled chain</h2><p><code>_GranChain</code> initializes an environment with the encrypted input, gathers the named arrays for each compiled segment, and records live outputs for later segments. It caches the per-segment prepared-operand tuples using the identity of the original prepared argument tuple.</p>
-<pre><code>def __call__(self, arg0, static_args):
-  env = {"_region_0_arg_0": arg0}
-  for (compiled, inputs, _, outputs), statics in zip(
-      self.segments, self._statics(static_args)):
-    results = compiled(tuple(env[n] for n in inputs), statics)
-    for name, value in zip(outputs, results):
-      env[name] = value
-  return tuple(env[n] for n in self.output_names)</code></pre>
-<p>Separate executable calls are issued by the host, but intermediate ciphertext arrays can remain resident on the same TPU; the chain does not request host copies or decryption. JAX can dispatch asynchronously. Liveness minimizes each interface, but the runtime environment retains named live-outs until the chain returns; it does not explicitly free each value at last use.</p>
-<h2>6. Controls and verification</h2><p>When <code>GRAN_VERIFY=1</code>, the script additionally compiles and executes the original single-region function and compares its output arrays with the chain using <code>numpy.array_equal</code>. The comparison transfers arrays to the host for verification only; this is not a requirement of ordinary inference. <code>GRAN_REPORT</code> records segment counts, live-in and live-out counts, prepared operand counts, separate lowering and compilation times and optional bit-exact verification.</p>
-<div class="gran-note"><strong>What changes:</strong> compilation scope, interfaces and executable dispatch. <strong>What stays fixed:</strong> original HE assignment order and expressions, prepared operands, cryptographic parameter profile and original output order. Separate compilation can change XLA's numerical execution plan; bit-exact checks validate the tested cases rather than proving universal equivalence.</div>
-<p class="gran-caption">Code excerpts are from split_region.py, with surrounding lines omitted for readability. Simplified examples use schematic operations, not literal generated CROSS APIs.</p><div class="gran-next"><button data-view="region-granularity">Back to Motivation →</button></div></div></section>
+<p>Since the objective of this experiment is to characterize the impact of compilation-region granularity, we implement the partitioning as a transformation of the generated HEIR → CROSS Python code rather than modifying the HEIR compiler itself. We start with the raw-array function produced by our existing compiled-region optimization and partition its sequence of homomorphic operations into independently compiled segments.</p>
+<div class="gran-panel"><h3>Where the intervention takes place</h3><div class="gran-flow"><div class="gran-opgroup">HEIR compiler<br>Existing region outlining</div><span aria-hidden="true">→</span><div class="gran-opgroup gold"><strong>Generated HEIR → CROSS code<br>Experimental partitioning</strong></div><span aria-hidden="true">→</span><div class="gran-opgroup green">Separate JAX/XLA executables</div><span aria-hidden="true">→</span><div class="gran-opgroup">TPU</div></div><p class="gran-caption">Only the generated compilation boundaries and their interfaces change. The original HE operation expressions and their ordering are preserved, along with the prepared operands and cryptographic parameters.</p></div>
+<h2>1. Partitioning and liveness analysis</h2>
+<p>Given an ordered sequence of HE operations and a partitioning policy, determine the segment boundaries using layer boundaries, operation counts or both. For each segment, compute the values it needs from outside the segment and the intermediate values that must remain available to subsequent segments.</p>
+<div class="gran-panel"><h3>Algorithm 1 · Construct compilation regions</h3><pre><code>Input: Ordered HE operations O, prepared operands P,
+       original output values R, partition policy
+Output: Segment functions and their interfaces
+
+1. Compute segment boundaries according to the policy.
+2. Record the last use of every intermediate value;
+   treat original outputs R as used after the final operation.
+3. For each segment S = O[start:end]:
+     D = values defined in S
+     U = values used by S
+     I = U − D − P                 // dynamic live-ins
+     A = U ∩ P                     // required prepared operands
+     L = {v ∈ D | last_use(v) ≥ end} // live-outs
+     Generate function F(I, A):
+         execute the original operations in S
+         return L
+4. Record each function and its input/output mapping.</code></pre><p class="gran-caption">Algorithmic description of the generated-Python transformation. Operation indices are zero-based; end is exclusive. This is a last-use analysis on the straight-line assignment sequence.</p></div>
+<div class="gran-panel"><h3>Why liveness analysis is necessary</h3><div class="gran-grid"><div><div class="gran-label">Segment 0</div><pre><code>v1 = rotate(ct)
+v2 = multiply(v1, pt1)
+v3 = multiply(ct, pt2)
+v4 = add(v2, v3)</code></pre><div class="gran-opgroup green">Live outputs: v2, v4</div></div><div><div class="gran-label">Segment 1</div><pre><code>v5 = rotate(v4)
+v6 = add(v5, v2)
+v7 = multiply(v6, pt3)
+return v7</code></pre><div class="gran-opgroup green">Required inputs: v2, v4</div></div></div><p>Returning only the final value of segment 0 (v4) is insufficient because segment 1 also consumes v2. Liveness analysis identifies both values and excludes v1 and v3, whose last uses occur before the boundary. Prepared operands are supplied separately to the segments that use them.</p><p class="gran-caption">Illustrative HE operation sequence; not literal CROSS API calls. The same principle applies to values that remain live across multiple segment boundaries.</p></div>
+<h2>2. Offline compilation</h2>
+<p>All segment functions are lowered and compiled during preparation. Because the input ciphertext shape and dtype are known, JAX can compile the first segment without evaluating the inference. Abstract shape evaluation (<code>jax.eval_shape</code>) determines the shape and dtype of its outputs, enabling compilation of subsequent segments without materializing intermediate ciphertexts.</p>
+<div class="gran-panel"><h3>Algorithm 2 · Compile the segment chain</h3><pre><code>Initialize shape environment with the input ciphertext descriptor.
+For each segment, in program order:
+    Gather descriptors for dynamic live-ins.
+    Gather required prepared operands.
+    Lower and compile the segment using JAX/XLA.
+    Infer output shapes and dtypes using abstract evaluation.
+    Record the output descriptors for subsequent segments.
+Return the compiled executable chain.</code></pre><div class="gran-flow"><div class="gran-opgroup">Input shape + dtype</div><span aria-hidden="true">→</span><div class="gran-opgroup">Compile segment 0</div><span aria-hidden="true">→</span><div class="gran-opgroup green">Abstract output descriptors</div><span aria-hidden="true">→</span><div class="gran-opgroup">Compile segment 1 …</div></div><p class="gran-caption">The prepared operands are supplied as arguments, not necessarily JAX compile-time constants. No actual inference is needed for this compilation process; optional correctness verification executes both variants separately.</p></div>
+<h2>3. Online execution</h2>
+<p>The compiled executables are invoked in their original program order. An environment maps intermediate value names to ciphertext arrays, allowing each executable to retrieve the live inputs it requires and publish its live outputs for later executables. The ciphertext arrays can remain resident on the same TPU across executable boundaries.</p>
+<div class="gran-panel"><h3>Algorithm 3 · Execute an encrypted inference</h3><pre><code>Initialize value environment with the encrypted input.
+For each compiled segment, in program order:
+    Gather required dynamic inputs from the environment.
+    Supply the segment's prepared operands.
+    Execute the compiled segment.
+    Store its live outputs in the environment.
+Return the original output values in their original order.</code></pre><div class="gran-flow"><div class="gran-opgroup">Encrypted input</div><span aria-hidden="true">→</span><div class="gran-opgroup">Executable 0</div><span aria-hidden="true">→</span><div class="gran-opgroup green">Live ciphertext arrays</div><span aria-hidden="true">→</span><div class="gran-opgroup">Executable 1 …</div></div><p class="gran-caption">The host dispatches the executables; the algorithm does not require intermediate decryption or device-to-host copies. Fusion is confined to each independently compiled segment. Live-out analysis minimizes segment interfaces; the current runtime retains named outputs until the chain returns.</p></div>
+<div class="gran-note"><strong>Experimental control:</strong> The same transformation with no internal cuts (<code>full</code>) isolates the effect of the new execution wrapper. Optional bit-exact comparison against the original single-region executable validates the transformed computation for the tested inputs.</div>
+<div class="gran-next"><button data-view="region-granularity">Back to Motivation →</button></div></div></section>
 <section class="screen" id="view-concurrent-serving-mac-granularity" aria-labelledby="macResearchTitle2"><div class="fdv-wrap serving-doc mac-doc"><div class="eyebrow">November 25, 2026 campaign / Concurrent Serving / vmap / Fusion Granularity</div><h1 id="macResearchTitle2">Fusion Granularity</h1><p class="lede">From isolated MAC experiments to complete encrypted inference: testing fusion boundaries, validating the compiled HLO, and explaining why narrower MACs can help or hurt.</p><article class="serve-card"><h2>1. The fusion trade-off</h2><p>Fusion can avoid materializing intermediate products and partial sums, reduce kernel-boundary costs and improve reuse. Excessively wide fusions, however, may create a large logical input footprint and constrain on-chip allocation. Splitting a tree exposes partial sums and reduces the number of operands consumed by each fusion.</p><svg class="mac-kernel-diagram" viewBox="0 0 700 242" role="img" aria-label="One sixteen-term MAC versus two eight-term partial sums followed by addition"><g font-family="system-ui,sans-serif" font-size="14" text-anchor="middle" fill="#24455f"><text x="170" y="22" font-weight="700">One 16-term fusion</text><text x="520" y="22" font-weight="700">Two 8-term groups</text><rect x="25" y="44" width="290" height="84" rx="8" fill="#fcf6e9" stroke="#b57b37"/><text x="170" y="78">c₀p₀ + … + c₁₅p₁₅</text><text x="170" y="103" font-size="12">Larger operand set</text><rect x="365" y="44" width="150" height="84" rx="8" fill="#eaf2fc" stroke="#548bc2"/><rect x="530" y="44" width="150" height="84" rx="8" fill="#eaf8f3" stroke="#168477"/><text x="440" y="78">c₀p₀ + … + c₇p₇</text><text x="605" y="78">c₈p₈ + … + c₁₅p₁₅</text><text x="440" y="103" font-size="12">Partial A</text><text x="605" y="103" font-size="12">Partial B</text><path d="M170 128 V175 M440 128 V150 H520 V175 M605 128 V150 H520" stroke="#91a5b8" stroke-width="2" fill="none"/><rect x="110" y="175" width="120" height="36" rx="6" fill="#f5f8fb" stroke="#91a5b8"/><rect x="460" y="175" width="120" height="36" rx="6" fill="#f5f8fb" stroke="#91a5b8"/><text x="170" y="198">Result y</text><text x="520" y="198">y = A + B</text><text x="350" y="235" font-size="12">Same mathematical result and batch size</text></g></svg><p>A smaller group may allow the compiler to shorten operand lifetimes and reuse VMEM across groups. However, the original large fusion can already tile its inputs. Splitting does not eliminate compulsory HBM loads, and partial sums can introduce additional storage, transfers or scheduling costs.</p><div class="mac-equation">Benefit only if memory-management savings exceed additional boundary costs</div></article><article class="serve-card"><h2>2. Experimental implementation: introducing fusion boundaries</h2><p>We use <code>jax.lax.optimization_barrier</code> at partial sums before JAX traces and XLA compiles the computation. A barrier constrains optimization across its input/output boundary, including fusion across that value; it does not change the numerical result. It is not a hardware synchronization instruction or a directive to place a buffer in VMEM.</p><h3>Isolated MAC: exact benchmark function</h3><p>In <code>mac_bench.py</code>, the existing CROSS raw-array evaluators compute the products and a balanced addition tree. The split variant groups the products into subtrees and places a barrier after each subtree.</p><pre style="overflow-x:auto;white-space:pre"><code>def mac_one(cts, pts_, split):
     prods = [mul._mul_array(c, p) for c, p in zip(cts, pts_)]
     if not split:
